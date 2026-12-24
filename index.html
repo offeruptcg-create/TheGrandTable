@@ -280,7 +280,7 @@ function createSampleTestTCG(){
  ['Storm Trap','Trap','Rare',2,0,0,'Reveal when an opposing Creature is played: it gets -2 ATK this turn.','Trap']
  ];
  const cards=defs.map((d,i)=>({id:base+i+1,name:d[0],type:d[1],r:d[2],rarity:d[2],cost:String(d[3]),atk:d[4],hp:d[5],desc:d[6],ability:d[6],abilityName:d[7],set:'Elemental Clash Starter Set',img:sampleCardArt(d[0],d[1],(i*29+12)%360,'✦',d[4],d[5],d[3]),limit:'',s:{Cost:d[3],ATK:d[4],HP:d[5]},stats:[{name:'ATK',value:d[4]},{name:'HP',value:d[5]}]}));
- const copies=[3,3,2,3,3,2,2,2,2,2,2,2,1,1],deckCards={};cards.forEach((c,i)=>deckCards[c.id]=copies[i]);
+ const copies=[3,3,2,3,3,2,2,2,2,2,2,2,1,1],deckCards={};cards.forEach((c,i)=>{c.limit=copies[i];deckCards[c.id]=copies[i]});
  const cells={};
  const put=(r,c,t,n,cap)=>cells[r+','+c]={t,n,c:cap};
  put(0,1,'Frontline','Frontline A',2);put(0,2,'Frontline','Frontline B',2);put(0,3,'Frontline','Frontline C',2);
@@ -294,12 +294,12 @@ function testGame(){if(!mod)return;let a={types:'Creature,Spell',rar:'Common,Rar
 function addWord(){let w=V('bw').toLowerCase().replace(/[^a-z]/g,'');if(w){(S.words=S.words||[]).push(w);log('Mod blocked a word');save()}draw()}
 function untime(){S.until=0;log('Mod cleared the timeout');save();draw()}
 function timeout(){S.until=Date.now()+600000;log('Mod gave a 10 minute timeout');save();draw()}
-const modPage=()=>!mod?`<h1>Mod panel</h1><p>Moderator access is restricted to approved moderator accounts.</p>`:`<h1>Creator inspection queue</h1><p>Moderators can review unverified games from every creator. Regular players only see their own unverified games; the public browser shows verified games.</p><section class="tc" style="border:2px solid var(--ink);border-radius:12px;padding:14px;margin:12px 0"><h2>Moderator test game</h2><h3>Elemental Clash</h3><p class="mute">The art-ready Elemental Clash TCG is reserved for moderators and does not appear in the public game browser.</p>${btn('Open Elemental Clash','openModElementalClash()','go')}</section>${modGames()}<p>Only approved games are listed in the public game browser.</p><p>${Date.now()<S.until?'Player is timed out. '+btn('Clear timeout','untime()'):btn('Time out for 10 minutes','timeout()')}</p>${S.games.map((g,i)=>`<fieldset><legend>${E(g.name)}</legend><p>${E(g.status)}</p>${g.status=='Pending review'?btn('Approve game',`modAct(${i},'pub')`)+btn('Reject game',`modAct(${i},'no')`):''}${g.rs=='Pending review'?`<p>New rules: ${E(g.pending)}</p>`+btn('Approve rules',`modAct(${i},'yes')`)+btn('Reject rules',`modAct(${i},'nope')`):''}${btn('Delete game',`modAct(${i},'del')`)}</fieldset>`).join('')}${btn('Add test TCG','testGame()','go')}${inp('bw','Add a blocked word')}${btn('Block word','addWord()')}<h2>Log</h2>${(S.log||[]).map(x=>`<div>${E(x)}</div>`).join('')||'Nothing yet.'}`;
+const modPage=()=>!mod?`<h1>Mod panel</h1><p>Moderator access is restricted to approved moderator accounts.</p>`:`<h1>Creator inspection queue</h1><p>Moderators can review unverified games from every creator. Regular players only see their own unverified games; the public browser shows verified games.</p><section class="tc" style="border:2px solid var(--ink);border-radius:12px;padding:14px;margin:12px 0"><h2>Moderator test game</h2><h3>Elemental Clash</h3><p class="mute">The art-ready Elemental Clash TCG is reserved for moderators and does not appear in the public game browser.</p>${btn('Open Elemental Clash','openModElementalClash()','go')}</section>${modGames()}<section class="tc" style="border:2px solid var(--ink);border-radius:12px;padding:14px;margin:12px 0"><h2>Players</h2><p class="mute">Load account profiles saved to Supabase.</p>${btn('Load players','loadPlayers()','go')}<div id="players">Not loaded.</div></section><p>Only approved games are listed in the public game browser.</p><p>${Date.now()<S.until?'Player is timed out. '+btn('Clear timeout','untime()'):btn('Time out for 10 minutes','timeout()')}</p>${S.games.map((g,i)=>`<fieldset><legend>${E(g.name)}</legend><p>${E(g.status)}</p>${g.status=='Pending review'?btn('Approve game',`modAct(${i},'pub')`)+btn('Reject game',`modAct(${i},'no')`):''}${g.rs=='Pending review'?`<p>New rules: ${E(g.pending)}</p>`+btn('Approve rules',`modAct(${i},'yes')`)+btn('Reject rules',`modAct(${i},'nope')`):''}${btn('Delete game',`modAct(${i},'del')`)}</fieldset>`).join('')}${btn('Add test TCG','testGame()','go')}${inp('bw','Add a blocked word')}${btn('Block word','addWord()')}<h2>Log</h2>${(S.log||[]).map(x=>`<div>${E(x)}</div>`).join('')||'Nothing yet.'}`;
 let at='';
 const W=()=>+G.a.cols||5,H=()=>+G.a.rows||Math.max(3,Math.ceil((G.a.b||[]).length/W()));
 const cells=()=>{let m=rawCells();for(let k in m)if(m[k].t=='Hand')delete m[k];return m};
 const rawCells=()=>G.a.cells||(G.a.cells=Object.fromEntries((G.a.b||[]).map((t,i)=>[(i/W()|0)+','+i%W(),{t,n:(G.a.bn||[])[i]||'',c:1}]).filter(x=>x[1].t!='Empty')));
-const board=edit=>`<div><div class="board" style="grid-template-columns:repeat(${W()},minmax(0,1fr));width:min(100%,${W()*110}px,calc(${W()/H()*55}vh + 20px))">${Array.from({length:W()*H()},(_,i)=>{let r=i/W()|0,c=i%W(),k=r+','+c,z=cells()[k],cls='sq'+((r+c)%2?' alt':'')+(z?' full':'')+(edit&&(at==k||picked.has(k))?' at':''),x=z?`<span id="s${r}_${c}">${E(z.n||typeName(z.t))}</span><small>${holds(z)} card${holds(z)>1?'s':''}</small>`:edit?'+':'';return edit?`<button class="${cls}" aria-label="Row ${r+1}, column ${c+1}" onclick="pick('${k}')" data-k="${k}" ${z?'':`onpointerdown="from='${k}'"`} onpointerenter="selOver('${k}')" ${z?`draggable="true" ondragstart="event.dataTransfer.setData('text','${k}')"`:''} ondragover="event.preventDefault()" ondrop="drop(event,'${k}')">${x}</button>`:`<div class="${cls}" ${z&&z.t=='Deck'&&G.back?`style="background:url(${E(G.back)}) center/cover"`:''}>${x}</div>`}).join('')}</div></div>`;
+const board=edit=>`<div><div class="board" style="grid-template-columns:repeat(${W()},minmax(0,1fr));width:min(100%,${W()*110}px,calc(${W()/H()*55}vh + 20px))">${Array.from({length:W()*H()},(_,i)=>{let r=i/W()|0,c=i%W(),k=r+','+c,z=cells()[k],cls='sq'+((r+c)%2?' alt':'')+(z?' full':'')+(edit&&(at==k||picked.has(k))?' at':''),x=z?`<span id="s${r}_${c}">${E(z.n||typeName(z.t))}</span><small>${holds(z)} card${holds(z)>1?'s':''}</small>`:edit?'+':'';return edit?`<button class="${cls}" aria-label="Row ${r+1}, column ${c+1}" onclick="pick('${k}')" data-k="${k}" ${z?'':`onpointerdown="from='${k}'"`} onpointerenter="selOver('${k}')" ${z?`draggable="true" ondragstart="event.dataTransfer.setData('text','${k}')"`:''} ondragover="event.preventDefault()" ondrop="drop(event,'${k}')">${x}</button>`:`<div class="${cls}" ${z&&z.t=='Deck'&&(profile().sleeve||G.back)?`style="background:url(${E(profile().sleeve||G.back)}) center/cover"`:''}>${x}</div>`}).join('')}</div></div>`;
 const step=(t,v,f)=>`<span class="step">${t} ${btn('−',f+'-1)')}<b>${v}</b>${btn('+',f+'1)')}</span>`;
 function builder(){let z=cells()[at];return `<h3>Board for one player</h3><p>${step('Width',W(),"size('cols',")} ${step('Height',H(),"size('rows',")}</p><p class="mute">Tap a square to put a spot there.</p><p>${btn('Select all','selAll()')}${btn('↑','shift(-1,0)')}${btn('↓','shift(1,0)')}${btn('←','shift(0,-1)')}${btn('→','shift(0,1)')}</p><p class="mute">Drag from an empty square across others to select them, then drag one of them or use the arrows.</p>${board(1)}${at?`<fieldset><legend>Selected square</legend><div class="pick"><div class="zl">${[...new Set([...L(G.a.types),...Object.keys(D)])].filter(t=>!['Deck','Discard pile'].includes(t)).map(t=>`<button class="${t==(z?z.t:'None')?'go':''}" onmouseenter="tip(this.dataset.label)" onfocus="tip(this.dataset.label)" data-label="${E(typeName(t))}" onclick="setCell('t',this.dataset.type)" data-type="${E(t)}" draggable="true" ondragstart="event.dataTransfer.setData('text','z:'+this.dataset.type)">${E(typeName(t))}</button>`).join('')}</div><p class="info" id="info" aria-live="polite">${E(about(z?z.t:'None'))}</p></div>${z?`<label>Your name for it (optional)<input list="ct" value="${E(z.n)}" placeholder="Pick or type a name" oninput="rename(this.value)"><datalist id="ct">${CT.map(t=>`<option>${t}</option>`).join('')}</datalist></label>${z.t=='Deck'&&deckSize()?`<p>Holds ${deckSize()} cards, matching your deck size.</p>`:`<label>Cards it can hold<input type="number" min="1" value="${z.c}" onchange="setHold(this.value)"></label>`}`:''}</fieldset>`:''}`}
 function size(k,d){grab();cells();picked.clear();let v=(k=='cols'?W():H())+d;G.a[k]=Math.max(1,Math.min(8,v));for(let key in G.a.cells){let[r,c]=key.split(',');if(r>=H()||c>=W())delete G.a.cells[key]}at='';save();draw()}
@@ -334,7 +334,7 @@ function gamePage(){let g=G;if(!g)return '';let p=S.profile||{},links=[['Patreon
 function openPublished(i){if(i===''||!S.games[+i]||S.games[+i].status!=='Published'||(isModOnlyGame(S.games[+i])&&!mod))return;G=S.games[+i];owner=false;view='home2';edit=null;draw()}
 const nameEdit=()=>inp('rename','Game name',G.name)+btn('Save name','renameGame()');
 function renameGame(){if(!owner)return;if(view=='setup')grab();let n=V('rename');if(Date.now()<S.until)msg='You are timed out until '+new Date(S.until).toLocaleTimeString();else if(!n)msg='Enter a game name.';else if(bad(n)){S.until=Date.now()+600000;log('Blocked a game name; 10 minute timeout');msg='That name is not allowed. You are timed out for 10 minutes.'}else{log('Renamed '+G.name+' to '+n);G.name=n;msg=''}save();draw()}
-function go(v){if(mod&&G&&isModOnlyGame(G))owner=true;if(!owner&&['cards','sets','packs','board','test','cosmetics','tutorial'].includes(v)){msg='Those creator tools are only available to the game owner.';return draw()}if(view==='bot'&&v!=='bot'){botMatch=null;delete S.activeBotMatch;save();document.body.classList.remove('match-active')}if(view=='setup')grab();view=v;edit=null;msg='';draw();if((v=='play'||v=='test')&&G&&G.decks.length)hand(0)}
+function go(v){if(mod&&G&&isModOnlyGame(G))owner=true;if(!owner&&['create','cards','sets','packs','board','test','cosmetics','tutorial'].includes(v)){msg='Those creator tools are only available to the game owner.';return draw()}if(view==='bot'&&v!=='bot'){botMatch=null;delete S.activeBotMatch;save();document.body.classList.remove('match-active')}if(view=='setup')grab();view=v;edit=null;msg='';draw();if((v=='play'||v=='test')&&G&&G.decks.length)hand(0)}
 function typeRules(v){G.rules=v;G.a.rulebook=v.trim()?'typed':'';save()}
 function book(f){grab();G.a.rulebook=f.name;if(f.type.startsWith('text'))f.text().then(t=>{G.rules=t;save();draw()});else{save();draw()}}
 function finish(){grab();let e=check(G.a);if(e.length){msg='Still needed: '+e.join('; ');return draw()}G.done=true;G.packs.length||G.packs.push({n:'Starter pack',sets:['Core set'],rc:G.a.rc});G.rules=G.rules||'See rulebook: '+G.a.rulebook;save();go('home2')}
@@ -343,18 +343,18 @@ let img='';let pendingCards=[];
 function isLeaderType(t){let v=typeof t==='object'?(t.type||t.role||t.category||''):t;return /\b(leader|champion|hero|commander)\b/i.test(String(v||''))}
 function leaderResourceField(t,e){return isLeaderType(t)?`<fieldset><legend>${E(G.a.specialSlotLabel||'Special card')} resource and ability</legend><label>Resource gained when tapped for resources<input id="lrg" type="number" min="0" step="any" value="${E(e.resourceGainPerTurn??e.resourceGain??'')}" placeholder="Enter amount"></label><label>Leader ability name<input id="lability" value="${E(e.leaderAbilityName||'')}" placeholder="Example: Rally"></label><label>What does this ability do?<textarea id="labilityText" rows="3" placeholder="Explain the ability and its effect">${E(e.leaderAbilityText||'')}</textarea></label><p class="mute">When the game uses “Tap once: choose resource OR ability,” the player chooses one option. The Leader cannot do both with the same tap.</p></fieldset>`:''}
 function statFieldsFor(t,idx,c={}){let cfg=(G.a.cardStats||{})[t]||{enabled:'No',stats:[]};if(cfg.enabled!=='Yes')return '';return `<fieldset><legend>Stats for this card</legend>${(cfg.stats||[]).map((st,j)=>`<label>${E(st)}<input id="b_${idx}_stat_${j}" value="${E((c.s||{})[st]??'')}" placeholder="Enter ${E(st)}"></label>`).join('')}</fieldset>`}
-function batchCardEditor(c,i){let ts=types(),t=c.type||ts[0]||'';let cfg=(G.a.cardStats||{})[t]||{stats:[]};return `<fieldset class="batch-card"><legend>Card ${i+1}</legend><div class="maker"><div class="preview"><img src="${E(c.img)}" alt="Uploaded card ${i+1}" style="width:100%;height:auto;object-fit:contain;border-radius:8px"></div><div class="fields">${inp('b_'+i+'_name','Card name',c.name||c.fileName||'') }<label>Card type<select id="b_${i}_type" onchange="updateBatchType(${i},this.value)">${ts.map(x=>`<option value="${E(x)}" ${x==t?'selected':''}>${E(typeName(x))}</option>`).join('')}</select></label>${sel('b_'+i+'_rarity','Rarity',['',...L(G.a.rar)],c.r||'')}${sel('b_'+i+'_set','Set',G.sets,c.set||G.sets[0]||'')}<div id="b_${i}_stats">${statFieldsFor(t,i,c)}</div><fieldset><legend>Abilities and effects (optional)</legend>${inp('b_'+i+'_ability','Ability name',c.abilityName||'') }<label>Ability description<textarea id="b_${i}_abilityText" rows="3" placeholder="Describe what this card's ability does">${E(c.abilityText||'')}</textarea></label><label>Flavor text (optional)<textarea id="b_${i}_flavor" rows="2" placeholder="A short quote or piece of flavor text">${E(c.flavorText||c.flavor||'')}</textarea></label></fieldset>${isLeaderType(t)?`<fieldset><legend>${E(G.a.specialSlotLabel||'Special card')} resource and ability</legend>${inp('b_'+i+'_resource','Resource gained each turn',c.resourceGainPerTurn??c.resourceGain??'','number')}${inp('b_'+i+'_leaderAbility','Leader ability name',c.leaderAbilityName||'') }<label>Leader ability description<textarea id="b_${i}_leaderAbilityText" rows="3">${E(c.leaderAbilityText||'')}</textarea></label></fieldset>`:''}<button onclick="removePending(${i})">Remove this upload</button></div></div></fieldset>`}
+function batchCardEditor(c,i){let ts=types(),t=c.type||ts[0]||'';let cfg=(G.a.cardStats||{})[t]||{stats:[]};return `<fieldset class="batch-card"><legend>Card ${i+1}</legend><div class="maker"><div class="preview"><img src="${E(c.img)}" alt="Uploaded card ${i+1}" style="width:100%;height:auto;object-fit:contain;border-radius:8px"></div><div class="fields">${inp('b_'+i+'_name','Card name',c.name||c.fileName||'') }<label>Card type<select id="b_${i}_type" onchange="updateBatchType(${i},this.value)">${ts.map(x=>`<option value="${E(x)}" ${x==t?'selected':''}>${E(typeName(x))}</option>`).join('')}</select></label>${sel('b_'+i+'_rarity','Rarity',['',...L(G.a.rar)],c.r||'')}${sel('b_'+i+'_set','Set',G.sets,c.set||G.sets[0]||'')}<label>Maximum copies allowed in a deck<input id="b_${i}_limit" type="number" min="1" step="1" required value="${E(c.limit??1)}" placeholder="Enter a maximum"></label><p class="mute">Required. This limit is enforced across every pile in the deck. For example, a limit of 2 means no more than 2 total copies across the entire deck.</p><div id="b_${i}_stats">${statFieldsFor(t,i,c)}</div><fieldset><legend>Abilities and effects (optional)</legend>${inp('b_'+i+'_ability','Ability name',c.abilityName||'') }<label>Ability description<textarea id="b_${i}_abilityText" rows="3" placeholder="Describe what this card's ability does">${E(c.abilityText||'')}</textarea></label><label>Flavor text (optional)<textarea id="b_${i}_flavor" rows="2" placeholder="A short quote or piece of flavor text">${E(c.flavorText||c.flavor||'')}</textarea></label></fieldset>${isLeaderType(t)?`<fieldset><legend>${E(G.a.specialSlotLabel||'Special card')} resource and ability</legend>${inp('b_'+i+'_resource','Resource gained each turn',c.resourceGainPerTurn??c.resourceGain??'','number')}${inp('b_'+i+'_leaderAbility','Leader ability name',c.leaderAbilityName||'') }<label>Leader ability description<textarea id="b_${i}_leaderAbilityText" rows="3">${E(c.leaderAbilityText||'')}</textarea></label></fieldset>`:''}<button onclick="removePending(${i})">Remove this upload</button></div></div></fieldset>`}
 function updateBatchType(i,t){let c=pendingCards[i];if(!c)return;c.type=t;let el=$('b_'+i+'_stats');if(el)el.innerHTML=statFieldsFor(t,i,c);let old=$('b_'+i+'_ability');let f=old?.closest('.fields');if(f){let editor=document.querySelectorAll('.batch-card')[i];editor.outerHTML=batchCardEditor(c,i)}}
 function removePending(i){pendingCards.splice(i,1);draw()}
 function queueImages(files){let fs=Array.from(files||[]).filter(f=>f.type.startsWith('image/'));if(!fs.length)return;let room=Math.max(0,30-pendingCards.length);fs=fs.slice(0,room);if(!fs.length){msg='The upload queue can hold up to 30 cards at a time.';return draw()}let done=0;fs.forEach(f=>fullArt(f,d=>{let n=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();pendingCards.push({img:d,fileName:f.name,name:n,type:types()[0]||'',r:'',set:G.sets[0]||'',s:{}});done++;if(done===fs.length){msg=fs.length+' card image(s) ready. Fill in the details for each card below.';draw()}}))}
-function saveBatch(){if(!pendingCards.length){msg='Upload one or more card images first.';return draw()}let saved=0;pendingCards.forEach((c,i)=>{let v=id=>$(id)?.value?.trim()||'';let t=v('b_'+i+'_type')||c.type;let cfg=(G.a.cardStats||{})[t]||{stats:[]},stats={};(cfg.stats||[]).forEach((st,j)=>{stats[st]=v('b_'+i+'_stat_'+j)});let x={id:c.id||Date.now()+i,name:v('b_'+i+'_name')||c.name||'Uploaded card',type:t,r:v('b_'+i+'_rarity'),set:v('b_'+i+'_set'),img:c.img,s:stats,abilityName:v('b_'+i+'_ability'),abilityText:v('b_'+i+'_abilityText'),desc:v('b_'+i+'_abilityText'),flavorText:v('b_'+i+'_flavor'),atk:'',atn:'',imageOnly:false};if(isLeaderType(t)&&G.a.hasres=='Yes'&&G.a.restype=='Leader'){x.resourceGainPerTurn=+v('b_'+i+'_resource')||0;x.resourceGain=x.resourceGainPerTurn;x.leaderAbilityName=v('b_'+i+'_leaderAbility')||x.abilityName;x.leaderAbilityText=v('b_'+i+'_leaderAbilityText')||x.abilityText;}let existing=G.cards.findIndex(z=>String(z.id)===String(x.id));if(existing>=0)G.cards[existing]=x;else G.cards.push(x);saved++});pendingCards=[];save();msg=saved+' card(s) added to '+G.name+'.';go(owner?'cards':'home2')}
+function saveBatch(){if(!G||(!owner&&G!==inspect)|| (G!==inspect&&!isOwner(G))){pendingCards=[];msg='Only this TCG’s creator can add cards. Your upload was not saved.';return draw()}if(!pendingCards.length){msg='Upload one or more card images first.';return draw()}let saved=0;pendingCards.forEach((c,i)=>{let v=id=>$(id)?.value?.trim()||'';let t=v('b_'+i+'_type')||c.type;let cfg=(G.a.cardStats||{})[t]||{stats:[]},stats={};(cfg.stats||[]).forEach((st,j)=>{stats[st]=v('b_'+i+'_stat_'+j)});let rawLimit=v('b_'+i+'_limit'),limit=Number(rawLimit);if(rawLimit===''||!Number.isInteger(limit)||limit<1){msg='Enter a maximum copy limit of at least 1 for every card.';return draw()}let x={id:c.id||Date.now()+i,name:v('b_'+i+'_name')||c.name||'Uploaded card',type:t,r:v('b_'+i+'_rarity'),set:v('b_'+i+'_set'),img:c.img,limit,s:stats,abilityName:v('b_'+i+'_ability'),abilityText:v('b_'+i+'_abilityText'),desc:v('b_'+i+'_abilityText'),flavorText:v('b_'+i+'_flavor'),atk:'',atn:'',imageOnly:false};if(isLeaderType(t)&&G.a.hasres=='Yes'&&G.a.restype=='Leader'){x.resourceGainPerTurn=+v('b_'+i+'_resource')||0;x.resourceGain=x.resourceGainPerTurn;x.leaderAbilityName=v('b_'+i+'_leaderAbility')||x.abilityName;x.leaderAbilityText=v('b_'+i+'_leaderAbilityText')||x.abilityText;}let existing=G.cards.findIndex(z=>String(z.id)===String(x.id));if(existing>=0)G.cards[existing]=x;else G.cards.push(x);saved++});pendingCards=[];save();msg=saved+' card(s) added to '+G.name+'.';go(owner?'cards':'home2')}
 function saveCard(){saveBatch()}
 function fullArt(f,cb){if(!f)return;let u=URL.createObjectURL(f),i=new Image();i.onload=()=>{let scale=Math.min(1,760/i.width,1100/i.height),w=Math.max(1,Math.round(i.width*scale)),h=Math.max(1,Math.round(i.height*scale)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);cb(c.toDataURL('image/jpeg',0.78));URL.revokeObjectURL(u)};i.onerror=()=>{URL.revokeObjectURL(u);msg='That image could not be opened.';draw()};i.src=u}
 
 function fullArt(f,cb){if(!f)return;let u=URL.createObjectURL(f),i=new Image();i.onload=()=>{let scale=Math.min(1,900/i.width,1300/i.height),w=Math.max(1,Math.round(i.width*scale)),h=Math.max(1,Math.round(i.height*scale)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);cb(c.toDataURL('image/jpeg',0.9));URL.revokeObjectURL(u)};i.onerror=()=>{URL.revokeObjectURL(u);msg='That image could not be opened.';draw()};i.src=u}
 
 const card=(c,x='')=>`<div class="tc"><details class="card-peek"><summary>${c.img?`<img src="${E(c.img)}" alt="Card image — click to view details">`:'<div class="addart">No card image</div>'}</summary><div class="card-details"><p><b>${E(c.name||'')}</b></p><p class="mute">${[typeName(c.type),c.r,c.set].filter(Boolean).map(E).join(' · ')}</p>${Object.entries(c.s||{}).filter(([k,v])=>v!==''&&v!=null).map(([k,v])=>`<p><b>${E(k)}:</b> ${E(v)}</p>`).join('')}${c.abilityName?`<p><b>${E(c.abilityName)}</b></p>`:''}${c.abilityText||c.desc?`<p>${E(c.abilityText||c.desc)}</p>`:''}${isLeaderType(c.type)&&(c.resourceGainPerTurn??c.resourceGain)!=null?`<p><b>Leader resource value:</b> ${E(c.resourceGainPerTurn??c.resourceGain)} ${E(G.a.res||'Resource')}</p>`:''}</div></details>${x}</div>`;
-const binderCard=c=>{let qty=+(G.own?.[c.id]||0),missing=qty<=0;return `<div class="tc binder-card ${missing?'card-not-owned':''}"><div class="binder-card-count" aria-label="${qty} copies owned">×${qty}</div><details class="card-peek"><summary tabindex="0" aria-label="Preview ${E(c.name||'card')}">${c.img?`<img class="binder-card-image" src="${E(c.img)}" alt="${missing?'Uncollected':'Collected'} card" style="${missing?'filter:grayscale(1);opacity:.48':''}">`:'<div class="addart">No card image</div>'}</summary><div class="card-details"><p><b>${E(c.name||'')}</b></p><p class="mute">${[typeName(c.type),c.r,c.set].filter(Boolean).map(E).join(' · ')}</p>${Object.entries(c.s||{}).filter(([k,v])=>v!==''&&v!=null).map(([k,v])=>`<p><b>${E(k)}:</b> ${E(v)}</p>`).join('')}${c.abilityName?`<p><b>${E(c.abilityName)}</b></p>`:''}${c.abilityText||c.desc?`<p>${E(c.abilityText||c.desc)}</p>`:''}${isLeaderType(c.type)&&(c.resourceGainPerTurn??c.resourceGain)!=null?`<p><b>Leader resource value:</b> ${E(c.resourceGainPerTurn??c.resourceGain)} ${E(G.a.res||'Resource')}</p>`:''}<p class="mute">${missing?'Not collected yet':'Owned: '+qty+' copies'}</p></div></details></div>`};
+const binderCard=c=>{let qty=+(G.own?.[c.id]||0),unlimited=!!owner,missing=!unlimited&&qty<=0;return `<div class="tc binder-card ${missing?'card-not-owned':''}"><div class="binder-card-count" aria-label="${unlimited?'Unlimited copies':qty+' copies owned'}">${unlimited?'∞':'×'+qty}</div><details class="card-peek"><summary tabindex="0" aria-label="Preview ${E(c.name||'card')}">${c.img?`<img class="binder-card-image" src="${E(c.img)}" alt="${missing?'Uncollected':'Collected'} card" style="${missing?'filter:grayscale(1);opacity:.48':''}">`:'<div class="addart">No card image</div>'}</summary><div class="card-details"><p><b>${E(c.name||'')}</b></p><p class="mute">${[typeName(c.type),c.r,c.set].filter(Boolean).map(E).join(' · ')}</p>${Object.entries(c.s||{}).filter(([k,v])=>v!==''&&v!=null).map(([k,v])=>`<p><b>${E(k)}:</b> ${E(v)}</p>`).join('')}${c.abilityName?`<p><b>${E(c.abilityName)}</b></p>`:''}${c.abilityText||c.desc?`<p>${E(c.abilityText||c.desc)}</p>`:''}${isLeaderType(c.type)&&(c.resourceGainPerTurn??c.resourceGain)!=null?`<p><b>Leader resource value:</b> ${E(c.resourceGainPerTurn??c.resourceGain)} ${E(G.a.res||'Resource')}</p>`:''}<p class="mute">${missing?'Not collected yet':'Owned: '+qty+' copies'}</p></div></details></div>`};
 const STATS=['HP','Attack','Defense','Speed','Power','Shield','Level','Range','Retreat cost','Custom'];
 const statsOf=t=>((G.a.st||{})[t])||[],atksOf=t=>(((G.a.at||{})[t])||[]).filter(v=>optsFor(t)[v]);
 const ACT=Object.fromEntries('Draw cards:Take extra cards from your deck.|Search deck:Find a chosen card in your deck.|Discard:Make a player throw cards away.|Direct damage:Deal damage without attacking.|Heal:Restore health to a card or player.|Destroy:Remove a card from the board.|Exile or banish:Remove a card from the game.|Return to hand:Send a card back to its owner.|Revive:Bring back a card from the discard pile.|Summon:Put another card or token onto the board.|Boost:Make a card stronger.|Weaken:Make a card weaker.|Shield:Block the next damage.|Freeze:Stop a card acting next turn.|Counter:Cancel another card as it is played.|Trap:Stays hidden until something triggers it.|Gain resources:Get extra to spend.|Steal:Take control of an opposing card.|Copy:Repeat another card or effect.|Switch:Swap cards between spots.|Look ahead:See or reorder the top of a deck.'.split('|').map(x=>x.split(':')));
@@ -427,11 +427,11 @@ function addDeck(){let kind=V('deckKind')||'starter',price=kind==='starter'?0:Nu
 function setDeckSale(i){let d=G.decks[i];if(!d)return;let kind=V('deckKind'),price=Number(V('deckPrice')||0);if(kind==='starter'){d.starter=true;d.price=0}else{if(!Number.isFinite(price)||price<=0){msg='Paid decks must have a price greater than 0 Gold.';return draw()}d.starter=false;d.price=price}save();draw()}
 function setDeckName(i,n){if(G.decks[i]){G.decks[i].n=n;save();draw()}}
 function setSpecialSlotLabel(v){G.a.specialSlotLabel=String(v||'').slice(0,32);save()}
-function addToDeck(id,delta){let d=G.decks[activeDeckIndex],c=G.cards.find(x=>String(x.id)===String(id));if(!d||!c)return;if(!c.img){msg='Only cards with uploaded artwork can be added to a deck.';return draw()}if(isLeaderType(c.type)||isLeaderType(c.role)||isLeaderType(c.category)){if(delta>0){d.leaderId=c.id;msg=(G.a.specialSlotLabel||'Special card')+' assigned to its own slot.'}else if(String(d.leaderId)===String(c.id)){d.leaderId='';msg='Special slot cleared.'}save();draw();return}let current=Number(d.c[id]||0),v=Math.max(0,current+Number(delta||0)),lim=+c.limit,top=G.a.dtype=='Fixed amount'?+G.a.fixed:G.a.dtype=='Minimum and maximum'?+G.a.max:0;if(delta>0&&lim&&v>lim)msg='Copy limit for this card is '+lim;else if(delta>0&&top&&count(d)>=top)msg='Main deck is full';else{if(v===0)delete d.c[id];else d.c[id]=v;msg=''}save();draw()}
+function copiesOfCardInDeck(d,id){if(!d)return 0;let total=Number(d.c&&d.c[id]||0);Object.values(d.piles||{}).forEach(p=>{total+=Number(p&&p[id]||0)});return total} function addToDeck(id,delta){let d=G.decks[activeDeckIndex],c=G.cards.find(x=>String(x.id)===String(id));if(!d||!c)return;if(!c.img){msg='Only cards with uploaded artwork can be added to a deck.';return draw()}if(isLeaderType(c.type)||isLeaderType(c.role)||isLeaderType(c.category)){if(delta>0){d.leaderId=c.id;msg=(G.a.specialSlotLabel||'Special card')+' assigned to its own slot.'}else if(String(d.leaderId)===String(c.id)){d.leaderId='';msg='Special slot cleared.'}save();draw();return}let current=Number(d.c[id]||0),v=Math.max(0,current+Number(delta||0)),lim=Number(c.limit),already=copiesOfCardInDeck(d,id),top=G.a.dtype=='Fixed amount'?+G.a.fixed:G.a.dtype=='Minimum and maximum'?+G.a.max:0;if(delta>0&&(!Number.isFinite(lim)||lim<1||already+Number(delta)>lim))msg='Copy limit for this card is '+(Number.isFinite(lim)&&lim>=1?lim:'not configured');else if(delta>0&&top&&count(d)>=top)msg='Main deck is full';else{if(v===0)delete d.c[id];else d.c[id]=v;msg=''}save();draw()}
 function removePileCard(pile,id){let d=G.decks[activeDeckIndex],v=d&&d.piles&&d.piles[pile];if(!v||!v[id])return;if(--v[id]<=0)delete v[id];if(!Object.keys(v).length)delete d.piles[pile];save();draw()}
 function refreshDeckDatabase(){let el=$('deckDatabase');if(el)el.innerHTML=deckDatabaseHtml()}
 function toggleDeckAddMenu(id){deckAddCardId=String(deckAddCardId)===String(id)?null:id;refreshDeckDatabase()}
-function addCardToPile(id){let d=G.decks[activeDeckIndex],c=G.cards.find(x=>String(x.id)===String(id));if(!d||!c)return;let target=V('deckDestination')||'main';if(target==='special'){addToDeck(id,1);return}if(target==='main'){addToDeck(id,1);return}d.piles=d.piles||{};let name=target==='new'?(V('newPileName')||'').trim():target;if(target==='new'&&!name){msg='Name the card area you want to create.';return draw()}if(!d.piles[name])d.piles[name]={};let current=+(d.piles[name][id]||0),limit=+c.limit;if(limit&&current+1>limit){msg='Copy limit for this card is '+limit;return draw()}d.piles[name][id]=current+1;deckAddCardId=null;save();msg=c.name+' added to '+name+'.';draw()}
+function addCardToPile(id){let d=G.decks[activeDeckIndex],c=G.cards.find(x=>String(x.id)===String(id));if(!d||!c)return;if(!c.img){msg='Only cards with uploaded artwork can be added to a deck.';return draw()}let target=V('deckDestination')||'main';if(target==='special'||target==='main'){addToDeck(id,1);return}d.piles=d.piles||{};let name=target==='new'?(V('newPileName')||'').trim():target;if(target==='new'&&!name){msg='Name the card area you want to create.';return draw()}let limit=Number(c.limit),already=copiesOfCardInDeck(d,id);if(!Number.isFinite(limit)||limit<1||already+1>limit){msg='Copy limit for this card is '+(Number.isFinite(limit)&&limit>=1?limit:'not configured')+'. Copies are counted across every pile and the main deck.';return draw()}if(!d.piles[name])d.piles[name]={};d.piles[name][id]=Number(d.piles[name][id]||0)+1;deckAddCardId=null;save();msg=c.name+' added to '+name+'.';draw()}
 function deckDatabaseHtml(){let d=G.decks[activeDeckIndex];if(!d)return '<p>Create a deck to browse the database.</p>';let q=deckSearch.toLowerCase(),items=G.cards.filter(c=>!!c.img&&[c.name,c.type,c.r,c.set,c.abilityName,c.abilityText,c.desc].join(' ').toLowerCase().includes(q));if(!items.length)return '<p class="mute">No cards with uploaded images match that search.</p>';return `<div class="deck-card-gallery">${items.map(c=>{let special=isLeaderType(c.type)||isLeaderType(c.role)||isLeaderType(c.category),open=String(deckAddCardId)===String(c.id);return `<article class="deck-image-card"><img src="${E(c.img)}" alt="${E(c.name)}"><div class="deck-image-meta"><b>${E(c.name)}</b><small>${E(typeName(c.type))}${c.r?' · '+E(c.r):''}</small><button class="go" onclick="toggleDeckAddMenu(${JSON.stringify(c.id)})">＋ Add</button>${open?`<div class="deck-add-options"><label>Add this card to<select id="deckDestination"><option value="${special?'special':'main'}">${special?E(G.a.specialSlotLabel||'Special card slot'):'Main deck'}</option>${Object.keys(d.piles||{}).map(n=>`<option value="${E(n)}">${E(n)}</option>`).join('')}<option value="new">Create a new card area…</option></select></label><label>New area name<input id="newPileName" placeholder="e.g. Side deck / Extra deck"></label><button onclick="addCardToPile(${JSON.stringify(c.id)})">Confirm add</button></div>`:''}</div></article>`}).join('')}</div>`}function renderDeckBuilder(){if(!G.decks.length)return `<h1>Decks</h1>${inp('dn','New deck name')}<label>Deck type<select id="deckKind"><option value="starter">Free starter deck</option><option value="paid">Paid deck</option></select></label><label>Price in Gold (paid decks only)<input id="deckPrice" type="number" min="0" step="1" value="100"></label>${btn('Create deck','addDeck()','go')}<p class="mute">Every published game must have at least one complete free starter deck. Paid decks are optional.</p>`;activeDeckIndex=Math.min(activeDeckIndex,G.decks.length-1);let d=G.decks[activeDeckIndex],special=G.cards.find(c=>String(c.id)===String(d.leaderId)&&isLeaderType(c.type));return `<h1>Deck builder</h1><div class="row" style="gap:6px">${G.decks.map((x,i)=>btn(E(x.n||'Deck '+(i+1)),`selectDeck(${i})`,i===activeDeckIndex?'go':'')).join('')}${btn('+ New deck',"addDeck()")}</div><label>Deck name<input value="${E(d.n)}" onchange="setDeckName(${activeDeckIndex},this.value)"></label><fieldset><legend>Deck availability</legend><label>Deck type<select id="deckKind" onchange="setDeckSale(${activeDeckIndex})"><option value="starter" ${d.starter?'selected':''}>Free starter deck</option><option value="paid" ${!d.starter?'selected':''}>Paid deck</option></select></label><label>Price in Gold<input id="deckPrice" type="number" min="0" step="1" value="${d.starter?0:(+d.price||0)}" ${d.starter?'disabled':''} onchange="setDeckSale(${activeDeckIndex})"></label><p class="mute">Starter decks are always free. A game needs at least one complete free starter deck before it can be submitted for review.</p></fieldset><p>${count(d)} main-deck cards${count(d)<low()?', needs at least '+low():''}</p><fieldset><legend>Special card slot</legend><label>Rename this slot<input value="${E(G.a.specialSlotLabel||'Leader / Champion / Hero')}" onchange="setSpecialSlotLabel(this.value)"></label>${special?`<div class="row"><div><b>${E(special.name)}</b><p class="mute">${E(typeName(special.type))} · kept outside the main deck</p></div>${btn('Remove from slot',`addToDeck(${JSON.stringify(special.id)},-1)`)}</div>`:'<p class="mute">No special card selected. Cards typed as Leader, Champion, Hero, or Commander are automatically assigned here.</p>'}<label>Choose special card<select onchange="addToDeck(this.value,1)"><option value="">Choose from database</option>${leaderCards().map(c=>`<option value="${E(c.id)}" ${String(d.leaderId)===String(c.id)?'selected':''}>${E(c.name)} (${E(typeName(c.type))})</option>`).join('')}</select></label></fieldset><h2>Main deck</h2><div class="deck-current-gallery">${G.cards.filter(c=>!!c.img&&!isLeaderType(c.type)&&!isLeaderType(c.role)&&!isLeaderType(c.category)&&(d.c[c.id]||0)>0).map(c=>`<div class="deck-current-card"><img src="${E(c.img)}" alt="${E(c.name)}"><b>${E(c.name)}</b><small>×${d.c[c.id]}</small><div>${btn('−',`addToDeck(${JSON.stringify(c.id)},-1)`)}</div></div>`).join('')||'<p class="mute">No image cards in the main deck yet.</p>'}</div>${Object.entries(d.piles||{}).map(([pile,entries])=>`<h2>${E(pile)}</h2><div class="deck-current-gallery">${G.cards.filter(c=>!!c.img&&(entries[c.id]||0)>0).map(c=>`<div class="deck-current-card"><img src="${E(c.img)}" alt="${E(c.name)}"><b>${E(c.name)}</b><small>×${entries[c.id]}</small><div>${btn('−',`removePileCard(${JSON.stringify(pile)},${JSON.stringify(c.id)})`)}</div></div>`).join('')||'<p class="mute">No cards in this area yet.</p>'}</div>`).join('')}<h2>Card database</h2><label>Search cards<input id="deckSearch" value="${E(deckSearch)}" placeholder="Search name, type, rarity, or ability" oninput="deckSearch=this.value;refreshDeckDatabase()"></label><div id="deckDatabase">${deckDatabaseHtml()}</div>${owner?btn('Toggle starter',`G.decks[${activeDeckIndex}].starter^=1;save();draw()`):''}${btn('Delete this deck',`deleteDeck(${activeDeckIndex})`)}${btn('Back to decks home',"go('home2')")}`}
 function deleteDeck(i){if(!confirm('Delete this deck?'))return;G.decks.splice(i,1);activeDeckIndex=Math.max(0,Math.min(activeDeckIndex,G.decks.length-1));save();draw()}
 function setDeckLeader(i,id){let d=G.decks[i];d.leaderId=id===''?'':Number(id);save();msg=id===''?'Choose a Leader before starting this deck.':'';draw()}
@@ -447,25 +447,26 @@ function startGameTutorial(){tutorialActive=true;tutorialIndex=0;go(tutorialStep
 function nextTutorial(){if(tutorialIndex<tutorialSteps.length-1){tutorialIndex++;go(tutorialSteps[tutorialIndex].view)}else{tutorialActive=false;msg='Tutorial complete. You can open Game Tutorial again whenever you want.';draw()}}
 function closeTutorial(){tutorialActive=false;document.querySelectorAll('.tutorial-highlight').forEach(x=>x.classList.remove('tutorial-highlight'));draw()}
 function draw(){let h='',a=G?G.a:{},nav=btn('All games',"go('home');G=null;draw()")+btn('Creator profile',"G=null;go('profile')")+btn('Mod panel',"go('mod');G=null;draw()");
-if(G&&G.done){let t=[['home2','Home'],['bot','Play vs Bot'],['matchmaking','Online Matchmaking'],['shop','Shop'],['decks','Decks'],['binder','Binder'],['rules','Rules']];if(owner)t.push(['tutorial','Game Tutorial'],['test','Test Game'],['cards','Edit cards'],['sets','Sets'],['cosmetics','Creator Shop'],['packs','Packs'],['board','Board']);t.push(['create','Add cards']);
+if(G&&G.done){let t=[['home2','Home'],['bot','Play vs Bot'],['matchmaking','Online Matchmaking'],['shop','Shop'],['decks','Decks'],['binder','Binder'],['rules','Rules']];if(owner)t.push(['tutorial','Game Tutorial'],['test','Test Game'],['cards','Edit cards'],['sets','Sets'],['cosmetics','Creator Shop'],['packs','Packs'],['board','Board'],['create','Add cards'],);
 nav+=`<h3>${E(G.name)}</h3>`+t.map(([v,n])=>btn(n,`go('${v}')`,view==v?'on':'')).join('')+(owner?btn('Preview as player',"owner=false;go('home2')"):'<span class="mute">Player preview</span>')}
 if(G&&view=='gamepage')h=gamePage();else if(!G&&view=='mod')h=modPage();else if(!G&&view=='profile')h=profilePage();else if(!G)h=`<div class="home-top"><div><div class="fan" aria-hidden="true"><i></i><i></i><i></i></div><h1>The Grand Table</h1><p>Discover community-made trading card games.</p></div><div class="home-actions">${btn('Creator profile',"view='profile';draw()")} ${btn('Appearance',"view='profile';draw()")} ${btn('Sign in / account',"document.getElementById('accountArea')?.scrollIntoView({behavior:'smooth'})")}</div></div><h2>Explore games</h2><div class="game-grid">${S.games.map((g,i)=>g.done&&g.status==='Published'?gameTile(g,i):'').join('')||'<p class="mute">No published games yet. Check back soon or create the first one.</p>'}</div><h2>Creator studio</h2><p class="mute">Build and publish your own card game. Your projects are listed here.</p>${inp('gname','Name your new game')}${btn('Create a game','newGame()','go')}${mod?btn('Create Elemental Clash','createSampleTestTCG()'):''}<div class="grid">${S.games.map((g,i)=>isModOnlyGame(g)&&!mod?'':`<div class="tc"><b>${E(g.name)}</b><p class="mute">${E(g.status||'Draft')}</p>${btn('Open creator project',`open_(${i})`)}${g.done?btn('Launch Test Game',`open_(${i});go('test')`,'go'):''}${isOwner(g)?btn('🗑️ Delete my game',`deleteCreatorGame(${i})`):'<p class="mute">This game belongs to another creator.</p>'}</div>`).join('')}</div><h2>Account</h2><div id="accountArea">${account()}</div>`;
-else if(!G.done)h=`<h1>Set up ${E(G.name)}</h1>${nameEdit()}<p class="mute">Answer everything to unlock card and pack tools. The win condition belongs in your rulebook.</p>`+Q.map(s=>`<section class="row"><div><h2>${HEAD[s[0]][0]}</h2><p class="mute">${HEAD[s[0]][1]}</p>`+s.slice(1).filter(q=>shown(q,a)).map(q=>q[2]?(q[0]=='restype'?`<label>${q[1]}<select id="restype" onchange="grab();draw()">${q[2].map(x=>`<option ${x==a[q[0]]?'selected':''}>${E(x)}</option>`).join('')}</select></label>${a.restype=='Leader'?`<p class="mute">No starting amount is required for Leader resources. Choose how the Leader provides resources below, then explain the rules for players.</p>`:''}`:sel(q[0],q[1],q[2],a[q[0]])):q[0]=='leaderDetails'?`<label>${q[1]}<textarea id="leaderDetails" rows="4" placeholder="Describe what the Leader does, when it can be tapped, and any special rules.">${E(a.leaderDetails||'')}</textarea></label>`:inp(q[0],q[1],a[q[0]])).join('')+(s[0]=='Card types'?typePick()+`<h3>Stats on each card type</h3><p class="mute">Set this once for your game. Players upload finished card images that already show these stats.</p>`+cardStatSetup():'')+(s[0]=='Attacks'?statPick():'')+(s[0]=='Resources'&&a.hasres=='Yes'&&a.restype!='Leader'?turnPick():'')+(s[0]=='Rarities'?rboxes('r',a.rc):'')+(s[0]=='Board'?builder():'')+`</div>${s[0]=='Board'?'':`<aside>${HELP[s[0]]}</aside>`}</section>`).join('').replace(/<(select|input) id="(hasmod|hasres|mull|mullr|dtype|rar|zones|nbox|cols|fixed|max|leaderMethod|leaderTapLimit|energyDeck)"/g,'<$1 onchange="grab();draw()" id="$2"')+`<label>Type your rules (include how to win)<textarea rows="10" oninput="typeRules(this.value)">${E(G.rules||'')}</textarea></label>`+btn('Finish and generate tabletop','finish()','go');
+else if(!G.done)h=`<h1>Set up ${E(G.name)}</h1>${nameEdit()}<p class="mute">Answer everything to unlock card and pack tools. The win condition belongs in your rulebook.</p>`+Q.map(s=>`<section class="row"><div><h2>${HEAD[s[0]][0]}</h2><p class="mute">${HEAD[s[0]][1]}</p>`+s.slice(1).filter(q=>shown(q,a)).map(q=>q[2]?(q[0]=='restype'?`<label>${q[1]}<select id="restype" onchange="grab();draw()">${q[2].map(x=>`<option ${x==a[q[0]]?'selected':''}>${E(x)}</option>`).join('')}</select></label>${a.restype=='Leader'?`<p class="mute">No starting amount is required for Leader resources. Choose how the Leader provides resources below, then explain the rules for players.</p>`:''}`:sel(q[0],q[1],q[2],a[q[0]])):q[0]=='leaderDetails'?`<label>${q[1]}<textarea id="leaderDetails" rows="4" placeholder="Describe what the Leader does, when it can be tapped, and any special rules.">${E(a.leaderDetails||'')}</textarea></label>`:inp(q[0],q[1],a[q[0]])).join('')+(s[0]=='Card types'?typePick()+`<h3>Stats on each card type</h3><p class="mute">Set this once for your game. Players upload finished card images that already show these stats.</p>`+cardStatSetup():'')+(s[0]=='Attacks'?statPick():'')+(s[0]=='Resources'&&a.hasres=='Yes'&&a.restype!='Leader'?turnPick():'')+(s[0]=='Rarities'?rboxes('r',a.rc):'')+(s[0]=='Board'?builder():'')+`</div>${s[0]=='Board'?'':`<aside>${HELP[s[0]]}</aside>`}</section>`).join('').replace(/<(select|input) id="(hasmod|hasres|mull|mullr|dtype|rar|zones|nbox|cols|fixed|max|leaderMethod|leaderTapLimit|energyDeck)"/g,'<$1 onchange="grab();draw()" id="$2"')+renderZoneRuleSetup()+`<label>Type your rules (include how to win)<textarea rows="10" oninput="typeRules(this.value)">${E(G.rules||'')}</textarea></label>`+btn('Finish and generate tabletop','finish()','go');
 else{const table=board(0),C=G.cards;
 if(view=='home2')h=`<h1>${E(G.name)}</h1>${owner?`<fieldset><legend>Game page appearance</legend><label>Game backdrop image (16:9)<input type="file" accept="image/*" onchange="uploadGameCover(this.files[0]);this.value=''"></label><label>Short game description<textarea id="gameDescription" rows="2" onchange="G.description=this.value;save()" placeholder="What is this game about?">${E(G.description||'')}</textarea></label>${G.cover?`<img src="${E(G.cover)}" alt="Game cover" style="max-width:260px;width:100%;border-radius:12px">`:''}<p class="mute">Upload a 16:9 image. Recommended size: 1200 × 675 pixels (maximum 12 MB). Other image shapes are center-cropped to fit, never stretched or distorted. This artwork appears as your game's backdrop/cover in the public game browser and game page.</p></fieldset>`:''}${owner?nameEdit():''}${owner?btn('Game Tutorial','startGameTutorial()','go'):''}${!owner?btn('Play against a Bot',"go('bot')",'go'):''}<p>${owner?C.length+' cards created. ':''}Status: ${E(G.status)}</p>`+(owner?`<section class="tc"><h2>Private Test Game</h2><p>Play your current cards, decks, resources, and board before submitting. Testing does not publish the game or lock your creator tools.</p>${btn('Launch Test Game',"go('test')",'go')}</section>`:'')+(owner?(G.status=='Draft'||G.status=='Rejected'?btn('Submit for creator inspection',"setStatus('Pending review')",'go'):'')+(G.status=='Pending review'?'<p>Your game is in the inspection queue. Players cannot see it yet.</p>':'')+(G.status=='Rejected'?'<p>Inspection requested changes. Update your game and resubmit.</p>':''):'<p class="mute">Player view — creator tools are hidden.</p>');
 if(view=='tutorial')h=`<h1>Game Tutorial</h1><p>This optional guided tour walks through creating a card game. It will not start automatically. Choose Start tutorial to highlight the important areas one at a time.</p><p><b>What it covers:</b> game setup, uploading card art, adding card details, building decks, creating packs, customizing the board, and writing rules.</p>${btn('Start tutorial','startGameTutorial()','go')}${btn('Back to game home',"go('home2')")}`;
 if(view=='play'||view=='test')h=`<h1>${view=='test'?'Test Game':'Practice table'}</h1>${view=='test'?`<p class="mute">PRIVATE PLAYTEST · Your cards, decks, board, and resource settings are used here. Testing never publishes your game or locks editing.</p>${btn('Back to Creator Home',"go('home2')")}${btn('Start a Match vs Bot','startQuickBotMatch()','go')}`:''}<p>${a.hasres=='Yes'&&a.restype!='Leader'?'Starting '+E(a.res||'resource')+': '+E(a.resn):''}</p>${a.hasres=='Yes'&&a.restype=='Leader'?`<p class="mute">Leader resource system: ${E(a.leaderMethod||'Choose a method')}. ${E(a.leaderDetails||'')}</p>`:''}${table}<h2>Your hand (only you see it)</h2><p id="tbar"></p>${G.decks.map((d,i)=>btn('Start '+E(d.n),`hand(${i})`)).join('')||`<p>No decks yet. ${btn('Create a quick test deck','createQuickTestDeck()')}</p>`}${G.cards.length?btn('Create Quick Test Deck','createQuickTestDeck()'):''}<div class="row"><div><div id="leader-display"></div><div id="energy-display"></div><div class="grid" id="out"></div></div><aside><h2>Resource trackers</h2><div id="tracker-panel"></div></aside></div>`;
 if(view=='bot')h=`${!botMatch?`<h1>Play against a Bot</h1><p class="mute">Private local playtesting. You play cards from your deck; the bot uses the same card pool, draws, gains resources, and plays affordable cards on its turn. This is a practice opponent, not online matchmaking.</p>${btn('Back to Test Game',"go('test')")}<label>Choose your deck<select id="botDeck">${G.decks.map((d,i)=>`<option value="${i}">${E(d.n)} (${count(d)} cards)</option>`).join('')}</select></label>${btn("Who's going first?",'startBotMatch()','go')}${btn('Create Quick Test Deck','createQuickTestDeck()')}${G.decks.length?'':'<p class="mute">No decks yet. Create a quick test deck from your uploaded cards.</p>'}`:renderBotMatch()}`;
 if(view=='board')h=`<h1>Customize board</h1><p class="mute">Changes save as you make them.</p>${builder()}${turnPhaseEditor()}<h2>Turns</h2>${inp('draw','Cards drawn each turn',a.draw)}${a.hasres=='Yes'?`<label>Resource source<select id="restype" onchange="grab();draw()"><option ${a.restype!='Leader'?'selected':''}>Standard resource</option><option ${a.restype=='Leader'?'selected':''}>Leader</option></select></label>`+(a.restype=='Leader'?'<p class="mute">Each Leader card sets its own resource generation amount in the card creator.</p>':inp('gain','Amount of '+E(a.res)+' gained each turn',a.gain)+turnPick()):''}${a.energyDeck=='Yes'?`<h2>Energy deck</h2>${inp('energyDeckSize','Cards in each player Energy deck',a.energyDeckSize||'')}`:''}${trackerEditor()}${btn('Save turn settings','grab();save();draw()','go')}<h2>Card types</h2>${typePick()}`;
-if(view=='create'){img=edit?edit.img:'';let e=edit||{};h=`<h1>${edit?'Edit uploaded card':'Upload complete cards'}</h1><p class="mute">Anyone can contribute cards to this TCG. Upload finished card images in batches, then enter each card's name, type, rarity, set, stats, and abilities here. These details are stored as game data and do not get printed over or added onto the image.</p><label class="addart" style="display:flex;min-height:130px;flex-direction:column;gap:6px">＋ Choose multiple complete card images<input type="file" accept="image/*" multiple style="display:block" onchange="queueImages(this.files);this.value=''"><span class="mute">Select several images at once (up to 30 in the queue).</span></label><label>Card back for all cards (optional)<input type="file" accept="image/*" onchange="fullArt(this.files[0],d=>{G.back=d;save();$('bk').src=d})"></label><img id="bk" src="${E(G.back||'')}" width="120" alt="">${pendingCards.length?`<h2>Review uploads (${pendingCards.length})</h2>${pendingCards.map((c,i)=>batchCardEditor(c,i)).join('')}${btn('Add all cards to game','saveBatch()','go')}${btn('Clear upload queue','pendingCards=[];draw()')}`:'<p class="mute">No images waiting. Choose one or more finished card images to begin.</p>'}`}
+if(view=='create'){img=edit?edit.img:'';let e=edit||{};h=`<h1>${edit?'Edit uploaded card':'Upload complete cards'}</h1><p class="mute">Only the TCG creator can add cards. Upload finished card images in batches, then enter each card's name, type, rarity, set, copy limit, stats, and abilities here. These details are stored as game data and do not get printed over or added onto the image.</p><label class="addart" style="display:flex;min-height:130px;flex-direction:column;gap:6px">＋ Choose multiple complete card images<input type="file" accept="image/*" multiple style="display:block" onchange="queueImages(this.files);this.value=''"><span class="mute">Select several images at once (up to 30 in the queue).</span></label><label>Card back for all cards (optional)<input type="file" accept="image/*" onchange="fullArt(this.files[0],d=>{G.back=d;save();$('bk').src=d})"></label><img id="bk" src="${E(G.back||'')}" width="120" alt="">${pendingCards.length?`<h2>Review uploads (${pendingCards.length})</h2>${pendingCards.map((c,i)=>batchCardEditor(c,i)).join('')}${btn('Add all cards to game','saveBatch()','go')}${btn('Clear upload queue','pendingCards=[];draw()')}`:'<p class="mute">No images waiting. Choose one or more finished card images to begin.</p>'}`}
 
 if(view=='cards')h=`<h1>Edit cards</h1><div class="grid">${C.map(c=>card(c,btn('Edit',`editC(${c.id})`)+btn('Remove',`delC(${c.id})`))).join('')||'No cards yet.'}</div><h2>Attacks and actions</h2>${statPick()}`;
 if(view=='sets')h=`<h1>Sets</h1><p class="mute">Rename any set and add a description players can read when browsing the set.</p>${inp('sn','New set name')}${btn('Add set','addSet()','go')}${G.sets.map((s,i)=>{let meta=(G.setMeta||{})[s]||{};return `<fieldset><legend>Set ${i+1}</legend><label>Set name<input value="${E(s)}" onchange="renameSet(${i},this.value)"></label><label>Set description<textarea rows="3" placeholder="Describe this set for players..." oninput="saveSetDescription(${i},this.value)">${E(meta.description||'')}</textarea></label><p class="mute">${C.filter(c=>c.set==s).length} cards · ${C.filter(c=>c.set==s).map(c=>E(c.name)).join(', ')||'Empty'}</p></fieldset>`}).join('')}`;
 if(view=='packs')h=renderPackCreator();
 if(view=='cosmetics')h=`<h1>Creator Shop</h1><p class="mute">Create and manage your creator-shop items, packs, playmats, and packages.</p>`;
 if(view=='shop')h=`<h1>Shop</h1><p><b>Your Gold:</b> ${S.gold}</p><h2>Booster packs</h2><div class="grid">${G.packs.map((p,i)=>`<div class="tc">${p.img?`<img src="${E(p.img)}" alt="Booster pack artwork">`:''}<b>${E(p.n)}</b><p>From ${p.sets.map(E).join(', ')}</p><p class="mute">${L(a.rar).map(r=>{let v=rc(p.rc||a.rc,r);return E(r)+': '+v.n+(v.m=='Required'?' guaranteed':'% chance')}).join('<br>')}</p>${btn((+p.price||0)>0?'Buy & open · '+(+p.price||0)+' Gold':'Open pack',`buyAndOpenPack(${i})`,'go')}</div>`).join('')||'No packs yet.'}</div><h2>Collectible artwork</h2><div class="grid">${G.packs.filter(p=>p.img).map(p=>{let key=G.name+'::boosterart::'+p.id,owned=cosmeticOwned(key),price=p.artPrice==null?0:+p.artPrice;return `<div class="tc"><img src="${E(p.img)}" alt="${E(p.n)} booster artwork"><b>${E(p.n)} artwork</b><p>${price?'Price: '+price+' Gold':'Free'}</p>${owned?'<p>Owned</p>':btn(price?'Buy artwork':'Collect free artwork',`buyCosmetic('boosterart',${JSON.stringify(p.id)})`,'go')}</div>`}).join('')||'<p class="mute">No booster artwork collectibles available.</p>'}${(G.deckBoxes||[]).map(b=>{let key=G.name+'::deckbox::'+b.id,owned=cosmeticOwned(key),price=b.price==null?0:+b.price;return `<div class="tc">${b.img?`<img src="${E(b.img)}" alt="${E(b.n)}">`:''}<b>${E(b.n)}</b><p>${price?'Price: '+price+' Gold':'Free'}</p>${owned?'<p>Owned</p>':btn(price?'Buy deck box':'Collect free deck box',`buyCosmetic('deckbox',${JSON.stringify(b.id)})`,'go')}</div>`}).join('')}</div><div class="grid" id="out"></div>`;
-if(view=='binder'){let m=C,owned=m.filter(c=>+(G.own?.[c.id]||0)>0),cos=S.cosmetics.filter(x=>x.game===G.name);h=`<h1>My binder</h1><p>Unique cards: ${owned.length} of ${C.length}. Total cards: ${owned.reduce((n,c)=>n+(+G.own[c.id]||0),0)}. Sets: ${new Set(m.map(c=>c.set)).size}</p>${G.sets.map(st=>{let meta=(G.setMeta||{})[st]||{},cards=m.filter(c=>c.set===st);return `<h2>${E(st)}</h2>${meta.description?`<p class="mute">${E(meta.description)}</p>`:''}<p class="mute">${cards.filter(c=>+(G.own?.[c.id]||0)>0).length} / ${cards.length} collected</p><div class="grid">${cards.map(c=>binderCard(c)).join('')||'<p>No cards in this set yet.</p>'}</div>`}).join('')}<h2>My collectible designs</h2><div class="grid">${cos.map(x=>`<div class="tc">${x.img?`<img src="${E(x.img)}" alt="${E(x.name)}">`:''}<b>${E(x.name)}</b><p class="mute">${x.kind==='deckbox'?'Deck box':'Booster artwork'}${x.equipped?' · Equipped':''}</p>${x.kind==='deckbox'?btn(x.equipped?'Equipped':'Equip deck box',`equipDeckBox(${JSON.stringify(x.key)})`):''}</div>`).join('')||'<p class="mute">No collectible designs yet. Visit the shop to collect free or paid designs.</p>'}</div>`}
+if(view=='binder'){let m=C,owned=owner?m:m.filter(c=>+(G.own?.[c.id]||0)>0),cos=S.cosmetics.filter(x=>x.game===G.name);h=`<h1>${owner?'Creator card binder':'My binder'}</h1><p>${owner?'As the creator, you have unlimited copies of every card in this TCG. You can build as many decks as you want.':`Unique cards: ${owned.length} of ${C.length}. Total cards: ${owned.reduce((n,c)=>n+(+G.own[c.id]||0),0)}.`} Sets: ${new Set(m.map(c=>c.set)).size}</p>${G.sets.map(st=>{let meta=(G.setMeta||{})[st]||{},cards=m.filter(c=>c.set===st);return `<h2>${E(st)}</h2>${meta.description?`<p class="mute">${E(meta.description)}</p>`:''}<p class="mute">${owner?`${cards.length} cards · unlimited creator copies`:`${cards.filter(c=>+(G.own?.[c.id]||0)>0).length} / ${cards.length} collected`}</p><div class="grid">${cards.map(c=>binderCard(c)).join('')||'<p>No cards in this set yet.</p>'}</div>`}).join('')}<h2>My collectible designs</h2><div class="grid">${cos.map(x=>`<div class="tc">${x.img?`<img src="${E(x.img)}" alt="${E(x.name)}">`:''}<b>${E(x.name)}</b><p class="mute">${x.kind==='deckbox'?'Deck box':'Booster artwork'}${x.equipped?' · Equipped':''}</p>${x.kind==='deckbox'?btn(x.equipped?'Equipped':'Equip deck box',`equipDeckBox(${JSON.stringify(x.key)})`):''}</div>`).join('')||'<p class="mute">No collectible designs yet. Visit the shop to collect free or paid designs.</p>'}</div>`}
 if(view=='decks')h=renderDeckBuilder();
+if(view=='decksettings')h=renderDeckZoneSettings();
 if(view=='matchmaking')h=`<h1>Online Matchmaking</h1><p>Find another player who is online and wants to play this same card game.</p><label>Player display name<input id="playerDisplayName" maxlength="24" value="${E(playerName||S.user?.name||'')}" placeholder="Enter a text name"></label>${btn('Save display name','savePlayerName()','go')}<label>Choose your deck<select id="onlineDeck">${G.decks.map((d,i)=>`<option value="${i}">${E(d.n)} (${count(d)} cards)</option>`).join('')}</select></label><fieldset><legend>Online matchmaking status</legend><p><b>Backend connection required</b></p><p class="mute">This version stores games and decks in this browser's local storage. It does not yet have a shared online game database or multiplayer server, so it cannot safely pair two different players across devices. The matchmaking screen is ready for the server connection, but the queue is not falsely shown as live.</p><p>To enable real online matches, the site needs a shared database, published-game syncing, player sessions, and server-validated turn updates.</p></fieldset>${btn('Back to game','go(\'home2\')')}`;
 if(view=='rules')h=`<h1>Rules</h1><p class="mute">${owner?'Your rules stay editable at any time, including after submission or publication. Changes save as you type.':'Game rulebook'}</p>`+(owner?`<label>Editable rulebook<textarea id="rt" rows="16" oninput="G.rules=this.value;save()" placeholder="Write or paste your game rules here...">${E(G.rules||'')}</textarea></label>${btn('Save Rules Now','saveRules()','go')}<p class="mute">Saving rules does not lock your creator tools or require admin approval.</p>${G.a.rulebook?`<p class="mute">Uploaded source file: ${E(G.a.rulebook)}</p>`:''}`:`<p style="white-space:pre-wrap">${E(G.rules||'No rules have been added yet.')}</p>`)}
 let tutorialUI='';if(tutorialActive){let st=tutorialSteps[tutorialIndex];tutorialUI=`<aside class="tutorial-panel"><p class="match-label">OPTIONAL GAME TUTORIAL · ${tutorialIndex+1} OF ${tutorialSteps.length}</p><h2>${st.title}</h2><p>${st.body}</p><div class="tutorial-actions">${btn('Exit tutorial','closeTutorial()')}${btn(tutorialIndex<tutorialSteps.length-1?'Next step':'Finish','nextTutorial()','go')}</div></aside>`}document.body.classList.toggle('match-active',!!botMatch);$('app').innerHTML=`${botMatch?'':'<nav>'+nav+'</nav>'}<main><div class="economy-bar"><span>YOUR GOLD</span><strong>🪙 ${Number(S.gold||0).toLocaleString()}</strong></div><p role="alert" style="color:var(--pop)">${E(msg)}</p>${h}</main>${tutorialUI}`;googleBtn();preview();if(tutorialActive){document.querySelectorAll('.tutorial-highlight').forEach(x=>x.classList.remove('tutorial-highlight'));let target=document.querySelector(tutorialSteps[tutorialIndex].target);if(target){target.classList.add('tutorial-highlight');target.scrollIntoView({behavior:'smooth',block:'center'})}}}
@@ -804,7 +805,7 @@ if(!r)return `<h3>${esc(x.name)}</h3><button class="go" onclick="ask('${x.user_i
 if(!r.accepted)return `<h3>${esc(x.name)}</h3><p>${r.from_user===me.id?'Request sent. Waiting for an answer.':'Sent you a request. Answer it above.'} <button onclick="endReq('${r.id}')">${r.from_user===me.id?'Cancel':'Decline'}</button></p>`;
 return `<h3>${esc(x.name)}</h3><button onclick="endReq('${r.id}')">Stop trading</button><div class="grid">${theirs.map(c=>`<div>${mini(c)}${my.length?`<label>Your card to give<select id="s${c.id}">${my.map(m=>`<option value="${m.id}">${esc(m.card.name)} (${esc(m.game)})</option>`).join('')}</select></label><button onclick="offer('${c.id}')">Offer trade</button>`:''}</div>`).join('')||'<p>No cards up for trade.</p>'}</div>`}).join('')||'<p>Nobody else is online right now.</p>'}
 <h2>Your trading box</h2><div class="grid">${my.map(c=>`<div>${mini(c)}<button onclick="takeBack('${c.id}')">Move to my collection</button></div>`).join('')||'<p>Empty.</p>'}</div>
-<h2>Add from your binder</h2>${mine().map(x=>`<p>${esc(x.c.name)} (${esc(x.g.name)}) x${x.n} <button onclick="putUp(${x.i},'${esc(x.c.id)}')">Put up for trade</button></p>`).join('')||'<p>Open packs to get cards.</p>'}
+<h2>Your binders</h2><p class="mute">Open several binders at once. Choose a card in any binder to add it to your trading box.</p>${S.games.map((g,i)=>({g,i})).filter(x=>x.g.status==='Published'&&(x.g.cards||[]).length).map(({g,i})=>`<details class="tc trade-binder"><summary><b>${esc(g.name)}</b> · ${(g.cards||[]).length} cards</summary><div class="grid">${(g.cards||[]).map(c=>{let n=isOwner(g)?'∞':(+((g.own||{})[c.id]||0));let available=isOwner(g)||n>0;return `<div class="tc">${c.img?`<img src="${esc(c.img)}" alt="${esc(c.name)}">`:''}<b>${esc(c.name)}</b><p class="mute">${esc(c.type||'Card')} · Copies: ${n}</p>${available?`<button class="go" onclick="putUp(${i},${JSON.stringify(String(c.id))})">Add card to trade</button>`:'<span class="mute">Not owned</span>'}</div>`}).join('')}</div></details>`).join('')||'<p>No published binders are available yet.</p>'}
 <h2>Cards from other games</h2><p class="mute">Yours to keep and trade. They cannot be played in your games.</p><div class="grid">${(S.vault||[]).map((v,i)=>`<div>${mini(v)}<button onclick="relist(${i})">Put up for trade</button></div>`).join('')||'<p>None.</p>'}</div>`;
 for(const k in keep){const x=document.getElementById(k);if(x&&[...x.options].some(o=>o.value===keep[k]))x.value=keep[k]}}
 async function done(q,ok){const{error}=await q;hubNote=error?error.message:ok;hub()}
@@ -816,7 +817,7 @@ const accept=oid=>done(sb.rpc('accept_offer',{oid}),'Cards swapped.');
 const decline=id=>done(sb.from('offers').delete().eq('id',id),'Offer removed.');
 let busy=false;
 async function list(game,card){if(busy)return false;busy=true;const{error}=await sb.from('trade_cards').insert({game,card});busy=false;hubNote=error?error.message:'Card is up for trade.';return!error}
-async function putUp(i,id){const g=S.games[i],c=g.cards.find(c=>String(c.id)===id);if(!c||!(g.own[c.id]>0))return;g.uid=g.uid||Date.now().toString(36)+Math.random().toString(36).slice(2,8);if(await list(g.name,{...c,gid:g.uid,v:true})){g.own[c.id]--;save();await push()}hub()}
+async function putUp(i,id){const g=S.games[i],c=g&&g.cards.find(c=>String(c.id)===id),creator=!!(g&&isOwner(g));if(!c||(!creator&&!((g.own||{})[c.id]>0)))return;g.uid=g.uid||Date.now().toString(36)+Math.random().toString(36).slice(2,8);if(await list(g.name,{...c,gid:g.uid,v:true,creatorListing:creator})){if(!creator){g.own=g.own||{};g.own[c.id]--;}save();await push()}hub()}
 async function relist(i){const v=S.vault[i];if(v&&await list(v.game,v.card)){S.vault.splice(i,1);save();await push()}hub()}
 async function takeBack(cid){const{data,error}=await sb.rpc('withdraw_card',{cid});if(error||!data){hubNote=error?error.message:'That card was already traded.';return hub()}
 const g=S.games.find(g=>g.uid&&g.uid===data.card.gid),c=g&&g.cards.find(c=>String(c.id)===String(data.card.id));
@@ -828,6 +829,24 @@ setInterval(beat,20000);setInterval(()=>{if(!document.activeElement||document.ac
 async function loadAll(){const out=document.getElementById('all');if(!mod){if(out)out.textContent='Moderator access required.';return}if(!me){out.textContent='Sign in with a mod account to see other people\u2019s profiles.';return}
 out.textContent='Loading...';const{data,error}=await sb.from('saves').select('user_id,email,data');if(error){out.textContent=error.message;return}
 out.innerHTML=data.filter(r=>((r.data||{}).games||[]).length).map(r=>{const d=r.data,p=d.profile||{},a=String(d.avatar||'');return `<fieldset><legend>${esc(p.name||r.email)}</legend>${a.startsWith('data:image/')?`<img src="${esc(a)}" width="48" alt="">`:''}<p>${esc(r.email)}. ${esc(p.bio)}</p>${d.games.map(g=>{g._owner=r.user_id;return window._view(g)}).join('')}</fieldset>`}).join('')||'No games found. Only accounts listed as mods can see other people\u2019s games.'}
+window.loadPlayers=async function(){
+ const out=document.getElementById('players');
+ if(!out)return;
+ if(!mod){out.textContent='Moderator access required.';return}
+ if(!me){out.textContent='Sign in with a moderator account first.';return}
+ if(!sb){out.textContent='Supabase is not connected.';return}
+ out.textContent='Loading players...';
+ const{data,error}=await sb.from('saves').select('user_id,email,data,updated_at').order('updated_at',{ascending:false}).limit(500);
+ if(error){out.textContent='Could not load players: '+error.message;return}
+ const accounts=data||[];
+ out.innerHTML=accounts.map(r=>{
+  const d=r.data||{},p=d.profile||{},a=String(d.avatar||'');
+  const name=String(p.name||d.playerName||r.email||'Player');
+  const gameCount=Array.isArray(d.games)?d.games.length:0;
+  const updated=r.updated_at?new Date(r.updated_at).toLocaleString():'unknown';
+  return `<fieldset><legend>${esc(name)}</legend>${a.startsWith('data:image/')?`<img src="${esc(a)}" width="48" alt="">`:''}<p>${esc(r.email||'No email')} · ${gameCount} game${gameCount===1?'':'s'} · Last saved ${esc(updated)}</p>${p.bio?`<p>${esc(p.bio)}</p>`:''}</fieldset>`;
+ }).join('')||'<p>No saved players found.</p>';
+};
 let modChecked='';
 const seen=[];
 const regGame=g=>{const i=seen.indexOf(g);return i<0?seen.push(g)-1:i};
@@ -931,7 +950,7 @@ const draw4=draw;draw=function(){draw4();tokens()};
 <script>
 // Reliable, compact card-image upload pipeline.
 window.fullArt=function(file,cb){if(!file)return;if(!file.type||!file.type.startsWith('image/')){msg='Choose a valid image file.';draw();return}const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const scale=Math.min(1,520/im.width,728/im.height),w=Math.max(1,Math.round(im.width*scale)),h=Math.max(1,Math.round(im.height*scale)),canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Image editor unavailable');ctx.drawImage(im,0,0,w,h);const data=canvas.toDataURL('image/jpeg',.62);URL.revokeObjectURL(url);cb(data)}catch(err){URL.revokeObjectURL(url);msg='Could not process that image. Try a JPG or PNG.';draw()}};im.onerror=()=>{URL.revokeObjectURL(url);msg='That image could not be opened. Try a JPG or PNG.';draw()};im.src=url};
-window.queueImages=function(files){if(!G){msg='Open a TCG before adding cards.';return draw()}let fs=Array.from(files||[]).filter(f=>f&&f.type&&f.type.startsWith('image/'));if(!fs.length){msg='Choose one or more image files.';return draw()}let room=Math.max(0,30-pendingCards.length);fs=fs.slice(0,room);if(!fs.length){msg='The upload queue can hold up to 30 cards at a time.';return draw()}let done=0,failed=0;fs.forEach(f=>fullArt(f,data=>{let n=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();pendingCards.push({img:data,fileName:f.name,name:n,type:types()[0]||'',r:'',set:G.sets[0]||'',s:{}});done++;if(done+failed===fs.length){msg=done+' card image(s) ready. Fill in the details below, then choose Add all cards to game.';draw()}}));};
+window.queueImages=function(files){if(!G){msg='Open a TCG before adding cards.';return draw()}if(!owner||(G!==inspect&&!isOwner(G))){msg='Only this TCG’s creator can add cards.';return draw()}let fs=Array.from(files||[]).filter(f=>f&&f.type&&f.type.startsWith('image/'));if(!fs.length){msg='Choose one or more image files.';return draw()}let room=Math.max(0,30-pendingCards.length);fs=fs.slice(0,room);if(!fs.length){msg='The upload queue can hold up to 30 cards at a time.';return draw()}let done=0,failed=0;fs.forEach(f=>fullArt(f,data=>{let n=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();pendingCards.push({img:data,fileName:f.name,name:n,type:types()[0]||'',r:'',set:G.sets[0]||'',s:{}});done++;if(done+failed===fs.length){msg=done+' card image(s) ready. Fill in the details below, then choose Add all cards to game.';draw()}}));};
 // Elemental Clash is the moderator-only, art-ready sample TCG. Migrate its earlier test name.
 S.games.forEach(g=>{if(isModOnlyGame(g)){g.modOnly=true;g.modCreated=true;if(/^Test TCG\s*[—-]\s*Elemental Clash$/i.test((g.name||'').trim()))g.name='Elemental Clash';}});
 if(G&&isModOnlyGame(G)&&!mod){G=null;view='home';owner=false;}
@@ -1335,8 +1354,8 @@ body.match-active .gt-created-spot .gt-field-card .addart{
   let editingPackId=null, pendingPackImage='';
   window.renderPackCreator=function(){
     const p=editingPackId?G.packs.find(x=>String(x.id)===String(editingPackId)):null;
-    const form=p?`<h2>Edit pack: ${E(p.n)}</h2><label>Pack name<input id="pen" value="${E(p.n)}" maxlength="80"></label><label>Pack opening cost in Gold (0 = free)<input id="pep" type="number" min="0" step="1" value="${Math.max(0,+p.price||0)}"></label>${rboxes('pe',p.rc||G.a.rc)}<h3>Included card sets</h3>${G.sets.map(s=>`<label><input type="checkbox" class="pes" value="${E(s)}" ${((p.sets||[]).includes(s))?'checked':''} style="width:auto"> ${E(s)}</label>`).join('')}<label>Booster pack image<input type="file" accept="image/*" onchange="fullArt(this.files[0],d=>{const x=G.packs.find(y=>String(y.id)===String(editingPackId));if(x){x.img=d;save();draw()}})"></label>${p.img?`<img src="${E(p.img)}" width="120" alt="Pack artwork"><button type="button" onclick="removePackImage('${String(p.id).replace(/'/g, "\\'")}')">Remove image</button>`:''}<div class="row">${btn('Save pack changes','savePackChanges()','go')}${btn('Cancel editing','cancelPackEdit()')}</div>`:`<h2>Create a pack</h2><label>Pack name<input id="pn" placeholder="Pack name"></label><label>Pack image<input id="pimg" type="file" accept="image/*" onchange="fullArt(this.files[0],d=>{pendingPackImage=d;const preview=document.getElementById('gtNewPackPreview');if(preview)preview.innerHTML='<img src=\"'+d+'\" alt=\"Pack preview\" style=\"width:120px;max-height:160px;object-fit:contain\">'})"></label><div id="gtNewPackPreview">${pendingPackImage?`<img src="${pendingPackImage}" alt="Pack preview" width="120">`:''}</div><label>Pack opening cost in Gold (0 = free)<input id="pp" type="number" min="0" step="1" value="0"></label>${rboxes('p',G.a.rc)}<h3>Included card sets</h3>${G.sets.map(s=>`<label><input type="checkbox" class="ps" value="${E(s)}" style="width:auto"> ${E(s)}</label>`).join('')}${btn('Create pack','addPack()','go')}`;
-    return `<h1>Pack creator</h1><p class="mute">You can edit, rename, reprice, change included sets and rarity rules, or delete packs at any time.</p>${form}<h2>Your packs</h2><div class="grid">${G.packs.map((x,i)=>`<fieldset><b>${E(x.n)}</b> <button type="button" aria-label="Rename pack" title="Rename pack" onclick="const r=document.getElementById('gtRow${i}');r.style.display=r.style.display==='none'?'':'none'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></button><div id="gtRow${i}" style="display:none"><input id="gtPackRename${i}" type="text" maxlength="80" value="${E(x.n)}" aria-label="New name for ${E(x.n)}"><button type="button" class="go" onclick="renamePackDirect(${i})">Save name</button></div><p>${E((x.sets||[]).join(', '))}</p><p>Opening cost: ${Math.max(0,+x.price||0)} Gold</p><p class="mute">${L(G.a.rar).map(r=>{const v=rc(x.rc||G.a.rc,r);return E(r)+': '+v.n+(v.m==='Required'?' guaranteed':'% chance')}).join(' · ')}</p>${x.img?`<img src="${E(x.img)}" width="120" alt="${E(x.n)} artwork">`:''}<div class="row">${btn('Edit pack',`editPack('${String(x.id).replace(/'/g,"\\'")}')`)}${btn('Delete pack',`deletePack('${String(x.id).replace(/'/g,"\\'")}')`,'danger')}</div></fieldset>`).join('')||'<p class="mute">No packs created yet.</p>'}</div>`;
+    const form=p?`<h2>Edit pack: ${E(p.n)}</h2><label>Pack name<input id="pen" value="${E(p.n)}" maxlength="80"></label><label>Pack opening cost in Gold (0 = free)<input id="pep" type="number" min="0" step="1" value="${Math.max(0,+p.price||0)}"></label>${rboxes('pe',p.rc||G.a.rc)}<h3>Included card sets</h3>${G.sets.map(s=>`<label><input type="checkbox" class="pes" value="${E(s)}" ${((p.sets||[]).includes(s))?'checked':''} style="width:auto"> ${E(s)}</label>`).join('')}<label>Booster pack image<input type="file" accept="image/*" onchange="fullArt(this.files[0],d=>{const x=G.packs.find(y=>String(y.id)===String(editingPackId));if(x){x.img=d;save();draw()}})"></label>${p.img?`<img src="${E(p.img)}" width="120" alt="Pack artwork"><button type="button" onclick="removePackImage('${String(p.id).replace(/'/g, "\\'")}')">Remove image</button>`:''}<div class="row">${btn('Save pack changes','savePackChanges()','go')}${btn('Cancel editing','cancelPackEdit()')}</div>`:`<h2>Create a pack</h2><label>Pack name<input id="pn" placeholder="Pack name"></label><label>Set pack image<input id="pimg" type="file" accept="image/*" onchange="pickNewArt(this.files[0])"></label><div id="gtNewPackPreview">${pendingPackImage?`<img src="${pendingPackImage}" alt="Pack preview" width="120">`:''}</div><label>Pack opening cost in Gold (0 = free)<input id="pp" type="number" min="0" step="1" value="0"></label>${rboxes('p',G.a.rc)}<h3>Included card sets</h3>${G.sets.map(s=>`<label><input type="checkbox" class="ps" value="${E(s)}" style="width:auto"> ${E(s)}</label>`).join('')}${btn('Create pack','addPack()','go')}`;
+    return `<h1>Pack creator</h1><p class="mute">You can edit, rename, reprice, change included sets and rarity rules, or delete packs at any time.</p>${form}<h2>Your packs</h2><div class="grid">${G.packs.map((x,i)=>`<fieldset><b>${E(x.n)}</b> <button type="button" aria-label="Rename pack" title="Rename pack" onclick="const r=document.getElementById('gtRow${i}');r.style.display=r.style.display==='none'?'':'none'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></button><div id="gtRow${i}" style="display:none"><input id="gtPackRename${i}" type="text" maxlength="80" value="${E(x.n)}" aria-label="New name for ${E(x.n)}"><button type="button" class="go" onclick="renamePackDirect(${i})">Save name</button></div><p>${E((x.sets||[]).join(', '))}</p><p>Opening cost: ${Math.max(0,+x.price||0)} Gold</p><p class="mute">${L(G.a.rar).map(r=>{const v=rc(x.rc||G.a.rc,r);return E(r)+': '+v.n+(v.m==='Required'?' guaranteed':'% chance')}).join(' · ')}</p>${x.img?`<img src="${E(x.img)}" width="120" alt="${E(x.n)} artwork">`:''}<label>Edit pack image<input type="file" accept="image/*" onchange="setPackArt(${i},this.files[0])"></label><div class="row">${btn('Edit pack',`editPack('${String(x.id).replace(/'/g,"\\'")}')`)}${btn('Delete pack',`deletePack('${String(x.id).replace(/'/g,"\\'")}')`,'danger')}</div></fieldset>`).join('')||'<p class="mute">No packs created yet.</p>'}</div>`;
   };
   window.editPack=function(id){const p=G.packs.find(x=>String(x.id)===String(id));if(!p)return;editingPackId=p.id;draw()};
   window.cancelPackEdit=function(){editingPackId=null;draw()};
@@ -1393,6 +1412,107 @@ body.match-active .gt-created-spot .gt-field-card .addart{
     purchaseQueue=null;
     if(typeof previousFinish==='function')return previousFinish();
   };
+})();
+</script>
+
+
+
+
+
+<script id="gt-zone-quantity-and-required-ranges">
+(function(){
+ const defs=[['starting','Starts in Play'],['main','Starts in Main Deck'],['second','Starts in Second Deck'],['hand','Starts in Hand'],['discard','Discard'],['expel','Expel'],['facedown','Facedown Pile'],['sideboard','Sideboard'],['tokens','Tokens']];
+ const cardBy=id=>(G?.cards||[]).find(c=>String(c.id)===String(id));
+ const data=(d,z)=>{if(z==='main')return d.c||(d.c={});if(z==='starting')return d.startingCards||(d.startingCards={});d.zones=d.zones||{};return d.zones[z]||(d.zones[z]={})};
+ const total=o=>Object.values(o||{}).reduce((a,n)=>a+Math.max(0,Math.floor(Number(n)||0)),0);
+ const range=(id)=>G?.a?.deckZoneRanges?.[id]||{min:0,max:999};
+ const maxFor=id=>Math.max(0,Math.floor(Number(range(id).max)||0));
+ const minFor=id=>Math.max(0,Math.floor(Number(range(id).min)||0));
+ window.setDeckZoneCopies=function(zone,id,value){
+   const d=G?.decks?.[activeDeckIndex],c=cardBy(id);if(!d||!c)return;
+   const n=Math.max(0,Math.min(999,Math.floor(Number(value)||0))),obj=data(d,zone),old=Number(obj[id])||0;
+   const cardLimit=Number(c.limit)||0;if(cardLimit&&n>cardLimit){msg='This card is limited to '+cardLimit+' copies per deck.';return draw()}
+   const nextTotal=total(obj)-old+n,cap=maxFor(zone);if(cap&&nextTotal>cap){msg='This pile allows at most '+cap+' cards.';return draw()}
+   if(n===0)delete obj[id];else obj[id]=n;save();draw();
+ };
+ window.gtDeckDropOn=function(ev,to){
+   ev.preventDefault();ev.currentTarget.classList.remove('gt-dnd-over');let p;try{p=JSON.parse(ev.dataTransfer.getData('text/plain'))}catch(_){return}if(!p||!p.id||p.from===to)return;
+   const d=G?.decks?.[activeDeckIndex],c=cardBy(p.id);if(!d||!c)return;
+   if(to==='special'){if(!(isLeaderType(c.type)||isLeaderType(c.role)||isLeaderType(c.category))){msg='Only a special-type card can go in this slot.';return draw()}d.leaderId=c.id;save();draw();return}
+   if(isLeaderType(c.type)||isLeaderType(c.role)||isLeaderType(c.category)){msg='Special cards belong in the special card slot.';return draw()}
+   const dest=data(d,to),current=Number(dest[p.id])||0,src=p.from&&p.from!=='database'?data(d,p.from):null;
+   const moving=p.from&&p.from!=='database';
+   if(moving){const n=Number(src[p.id])||0;if(n<=1)delete src[p.id];else src[p.id]=n-1;}
+   const newCount=current+1,cardLimit=Number(c.limit)||0;if(cardLimit&&newCount>cardLimit){if(moving)src[p.id]=(Number(src[p.id])||0)+1;msg='This card is limited to '+cardLimit+' copies per deck.';return draw()}
+   const cap=maxFor(to);if(cap&&total(dest)>=cap){if(moving)src[p.id]=(Number(src[p.id])||0)+1;msg='This pile allows at most '+cap+' cards.';return draw()}
+   dest[p.id]=newCount;save();draw();
+ };
+ window.renderDeckZoneSettings=function(){
+   if(!G||!owner)return '<h1>Deck Zone Limits</h1><p>Only the TCG creator can change these settings.</p>';
+   G.a=G.a||{};G.a.deckZoneRanges=G.a.deckZoneRanges||{};
+   return `<h1>Deck Zone Limits</h1><p class="mute">Set a required minimum and maximum for every pile. Players drag each card into a pile once, then set its copy count. These rules apply to every deck in this TCG.</p><div class="gt-zone-limit-grid">${defs.map(([id,label])=>{const r=G.a.deckZoneRanges[id]||{min:0,max:999};return `<fieldset><legend>${label}</legend><label>Minimum cards<input type="number" min="0" max="999" step="1" value="${Number(r.min??0)}" onchange="saveCreatorZoneRange('${id}','min',this.value)"></label><label>Maximum cards<input type="number" min="0" max="999" step="1" value="${Number(r.max??999)}" onchange="saveCreatorZoneRange('${id}','max',this.value)"></label></fieldset>`}).join('')}</div>${btn('Back to creator home',"go('home2')")}`;
+ };
+ window.saveCreatorZoneRange=function(id,which,value){if(!owner||!G)return;G.a=G.a||{};G.a.deckZoneRanges=G.a.deckZoneRanges||{};const r=G.a.deckZoneRanges[id]||{min:0,max:999};r[which]=Math.max(0,Math.min(999,Math.floor(Number(value)||0)));if(r.min>r.max){msg='Minimum cannot be greater than maximum.';draw();return}G.a.deckZoneRanges[id]=r;save();msg='Pile minimum and maximum saved.';draw()};
+ const oldBuilder=renderDeckBuilder;
+ renderDeckBuilder=function(){
+   let html=oldBuilder();
+   // Show one tile per unique card, with a quantity field rather than requiring repeated drag-and-drop.
+   html=html.replace(/<article class="gt-dnd-card" draggable="true" ondragstart="gtDeckDragStart\(event,([^,]+),([^\)]+)\)"><img src="([^"]*)" alt="([^"]*)"><b>([^<]*)<\/b><\/article>/g,(full,id,from,src,alt,name)=>full);
+   return html;
+ };
+ // Replace the zone renderer used by the drag-and-drop builder with one tile and an editable copy count.
+ const oldRender=renderDeckBuilder;
+ renderDeckBuilder=function(){let html=oldRender();
+   // Quantities are rendered directly in each zone; database cards remain single draggable tiles.
+   for(const [id,label] of defs){
+     const d=G?.decks?.[activeDeckIndex];if(!d)break;const entries=Object.entries(data(d,id)).filter(([cid,n])=>Number(n)>0&&cardBy(cid));
+     const gallery=`<div class="gt-dnd-gallery">${entries.map(([cid,n])=>{const c=cardBy(cid);return `<article class="gt-dnd-card"><img src="${E(c.img||'')}" alt="${E(c.name)}"><b>${E(c.name)}</b><label class="gt-copy-count">Copies <input type="number" min="0" max="999" value="${Number(n)||0}" onchange="setDeckZoneCopies('${id}',${JSON.stringify(cid)},this.value)"></label><button type="button" onclick="setDeckZoneCopies('${id}',${JSON.stringify(cid)},0)">Remove</button></article>`}).join('')||'<span class="mute">Drop cards here</span>'}</div>`;
+     const re=new RegExp(`(<section class="gt-dnd-area"[^>]*data-drop-zone="${id}"[\\s\\S]*?<div class="gt-dnd-gallery">)[\\s\\S]*?(<\\/div><\\/section>)`);
+     html=html.replace(re,`$1${gallery.slice('<div class="gt-dnd-gallery">'.length,-'</div>'.length)}$2`);
+   }
+   return html;
+ };
+ // The Test TCG must also have explicit min/max values configured for every pile.
+ const oldTestGame=testGame;
+ testGame=function(){oldTestGame();const g=S.games[S.games.length-1];if(g&&g.name==='Test TCG'){g.a=g.a||{};g.a.deckZoneRanges={};defs.forEach(([id])=>g.a.deckZoneRanges[id]={min:0,max:999});save()}};
+})();
+</script>
+<style id="gt-copy-count-style">.gt-copy-count{display:flex;align-items:center;gap:6px;font-size:12px}.gt-copy-count input{width:58px;min-width:0;padding:4px}.gt-dnd-card button{margin-top:4px}</style>
+
+<script id="gt-required-zone-minmax-setup">
+(function(){
+ const defs=[['starting','Starts in Play'],['main','Starts in Main Deck'],['second','Starts in Second Deck'],['hand','Starts in Hand'],['discard','Discard'],['expel','Expel'],['facedown','Facedown Pile'],['sideboard','Sideboard'],['tokens','Tokens']];
+ window.renderZoneRuleSetup=function(){if(!G||G.done)return '';G.a=G.a||{};G.a.deckZoneRanges=G.a.deckZoneRanges||{};return `<section><h2>Deck pile requirements</h2><p class="mute">Set both a minimum and maximum for every pile. Use 0 for a pile that may be empty. These limits apply to every deck in this TCG.</p><div class="gt-zone-limit-grid">${defs.map(([id,label])=>{const r=G.a.deckZoneRanges[id]||{};return `<fieldset><legend>${label}</legend><label>Minimum cards<input id="zr_${id}_min" type="number" min="0" max="999" value="${r.min??''}" placeholder="Required minimum" onchange="saveCreatorZoneRange('${id}','min',this.value)"></label><label>Maximum cards<input id="zr_${id}_max" type="number" min="0" max="999" value="${r.max??''}" placeholder="Required maximum" onchange="saveCreatorZoneRange('${id}','max',this.value)"></label></fieldset>`}).join('')}</div></section>`};
+ const previousFinish=finish;
+ finish=function(){if(G&&!G.done){const missing=defs.filter(([id])=>{const r=G.a?.deckZoneRanges?.[id];return !r||r.min===undefined||r.max===undefined||Number(r.min)<0||Number(r.max)<Number(r.min)});if(missing.length){msg='Enter a valid minimum and maximum for every pile: '+missing.map(x=>x[1]).join(', ');return draw()}}return previousFinish()};
+})();
+</script>
+
+
+<script id="gt-test-tcg-rules-migration-final">
+(function(){
+  const pileDefs=[['starting','Starts in Play'],['main','Starts in Main Deck'],['second','Starts in Second Deck'],['hand','Starts in Hand'],['discard','Discard'],['expel','Expel'],['facedown','Facedown Pile'],['sideboard','Sideboard'],['tokens','Tokens']];
+  function isTest(g){return !!g && /^Test TCG$/i.test(String(g.name||'').trim());}
+  function applyTestRules(g){
+    if(!isTest(g))return;
+    g.a=g.a||{};g.a.deckZoneRanges=g.a.deckZoneRanges||{};
+    // The sample TCG explicitly defines a minimum and maximum for every pile.
+    pileDefs.forEach(([id])=>{const r=g.a.deckZoneRanges[id]||{};let min=Number(r.min),max=Number(r.max);if(!Number.isInteger(min)||min<0)min=0;if(!Number.isInteger(max)||max<min)max=60;g.a.deckZoneRanges[id]={min,max};});
+    // The sample cards need real copy limits; blank limits previously made the
+    // sample inconsistent with the creator's per-card copy-limit rules.
+    (g.cards||[]).forEach(c=>{const n=Number(c.limit);if(!Number.isInteger(n)||n<1)c.limit=3;});
+    g.decks=(g.decks||[]).map(d=>{d.zones=d.zones||{};d.startingCards=d.startingCards||{};return d;});
+  }
+  // Migrate an already-created Test TCG immediately, not just newly generated ones.
+  (S.games||[]).forEach(applyTestRules);
+  if(typeof testGame==='function'){
+    const previous=testGame;
+    testGame=function(){const before=S.games.length;const result=previous.apply(this,arguments);const candidates=S.games.slice(before);candidates.forEach(applyTestRules);const existing=S.games.find(isTest);if(existing)applyTestRules(existing);save();draw();return result;};
+  }
+  // Re-apply after loading/switching into the sample game so older saved copies
+  // cannot leave its pile requirements or card limits blank.
+  const previousDraw=draw;
+  draw=function(){if(isTest(G))applyTestRules(G);return previousDraw.apply(this,arguments)};
 })();
 </script>
 
@@ -1960,9 +2080,9 @@ body.match-active #dailyQuestDock{display:none}@media(max-width:600px){#dailyQue
     if(!main||view!=='cosmetics')return;
     const cols=Math.max(1,+G.a.cols||1),rows=Math.max(1,+G.a.rows||1);
     const w=1200,h=Math.round(w*(7*rows)/(5*cols));
-    const packs=G.packs.map((p,i)=>`<div class="tc"><b>${E(p.n)}</b> <button type="button" aria-label="Rename pack" title="Rename pack" onclick="const r=document.getElementById('gtRow${i}');r.style.display=r.style.display==='none'?'':'none'">✏️</button>${btn('Delete',`delPack(${i})`)}<div id="gtRow${i}" style="display:none"><input id="gtPackRename${i}" maxlength="80" value="${E(p.n)}" aria-label="New pack name">${btn('Save name',`renamePackDirect(${i})`,'go')}</div><p class="mute">${(p.sets||[]).map(E).join(', ')}</p></div>`).join('');
+    const packs=G.packs.map((p,i)=>`<div class="tc">${String(p.img||'').startsWith('data:image/')?`<img src="${E(p.img)}" alt="">`:''}<b>${E(p.n)}</b> <button type="button" aria-label="Rename pack" title="Rename pack" onclick="const r=document.getElementById('gtRow${i}');r.style.display=r.style.display==='none'?'':'none'">✏️</button>${btn('Delete',`delPack(${i})`)}<div id="gtRow${i}" style="display:none"><input id="gtPackRename${i}" maxlength="80" value="${E(p.n)}" aria-label="New pack name">${btn('Save name',`renamePackDirect(${i})`,'go')}</div><label>Edit pack image<input type="file" accept="image/*" onchange="setPackArt(${i},this.files[0])"></label><label>Price in Gold (0 is free)<input type="number" min="0" step="1" value="${Math.max(0,+p.price||0)}" onchange="setPackPrice(${i},this.value)"></label><p class="mute">${(p.sets||[]).map(E).join(', ')}</p></div>`).join('');
     const packUI=`<fieldset><legend>Create a pack</legend>
-      <label>Pack name<input id="pn" placeholder="Name your pack"></label>
+      <label>Pack name<input id="pn" placeholder="Name your pack"></label><label>Set pack image<input id="pimg" type="file" accept="image/*" onchange="pickNewArt(this.files[0])"></label><div id="gtNewPackPreview">${newArt?`<img src="${E(newArt)}" alt="Pack preview" width="120">`:''}</div><label>Price in Gold (0 is free)<input id="pp" type="number" min="0" step="1" value="0"></label>
       ${rboxes('p',G.a.rc)}
       ${G.sets.map(x=>`<label><input type="checkbox" class="ps" value="${E(x)}" style="width:auto"> ${E(x)}</label>`).join('')}
       ${btn('Add pack','addPack()','go')}
@@ -2796,7 +2916,7 @@ body.gt-custom-background{background-position:center center;background-size:cove
   let editingPackId=null, pendingPackImage='';
   window.renderPackCreator=function(){
     const p=editingPackId?G.packs.find(x=>String(x.id)===String(editingPackId)):null;
-    const form=p?`<h2>Edit pack: ${E(p.n)}</h2><label>Pack name<input id="pen" value="${E(p.n)}" maxlength="80"></label><label>Pack opening cost in Gold (0 = free)<input id="pep" type="number" min="0" step="1" value="${Math.max(0,+p.price||0)}"></label>${rboxes('pe',p.rc||G.a.rc)}<h3>Included card sets</h3>${G.sets.map(s=>`<label><input type="checkbox" class="pes" value="${E(s)}" ${((p.sets||[]).includes(s))?'checked':''} style="width:auto"> ${E(s)}</label>`).join('')}<label>Booster pack image<input type="file" accept="image/*" onchange="fullArt(this.files[0],d=>{const x=G.packs.find(y=>String(y.id)===String(editingPackId));if(x){x.img=d;save();draw()}})"></label>${p.img?`<img src="${E(p.img)}" width="120" alt="Pack artwork"><button type="button" onclick="removePackImage('${String(p.id).replace(/'/g, "\\'")}')">Remove image</button>`:''}<div class="row">${btn('Save pack changes','savePackChanges()','go')}${btn('Cancel editing','cancelPackEdit()')}</div>`:`<h2>Create a pack</h2><label>Pack name<input id="pn" placeholder="Pack name"></label><label>Pack image<input id="pimg" type="file" accept="image/*" onchange="fullArt(this.files[0],d=>{pendingPackImage=d;const preview=document.getElementById('gtNewPackPreview');if(preview)preview.innerHTML='<img src=\"'+d+'\" alt=\"Pack preview\" style=\"width:120px;max-height:160px;object-fit:contain\">'})"></label><div id="gtNewPackPreview">${pendingPackImage?`<img src="${pendingPackImage}" alt="Pack preview" width="120">`:''}</div><label>Pack opening cost in Gold (0 = free)<input id="pp" type="number" min="0" step="1" value="0"></label>${rboxes('p',G.a.rc)}<h3>Included card sets</h3>${G.sets.map(s=>`<label><input type="checkbox" class="ps" value="${E(s)}" style="width:auto"> ${E(s)}</label>`).join('')}${btn('Create pack','addPack()','go')}`;
+    const form=p?`<h2>Edit pack: ${E(p.n)}</h2><label>Pack name<input id="pen" value="${E(p.n)}" maxlength="80"></label><label>Pack opening cost in Gold (0 = free)<input id="pep" type="number" min="0" step="1" value="${Math.max(0,+p.price||0)}"></label>${rboxes('pe',p.rc||G.a.rc)}<h3>Included card sets</h3>${G.sets.map(s=>`<label><input type="checkbox" class="pes" value="${E(s)}" ${((p.sets||[]).includes(s))?'checked':''} style="width:auto"> ${E(s)}</label>`).join('')}<label>Booster pack image<input type="file" accept="image/*" onchange="fullArt(this.files[0],d=>{const x=G.packs.find(y=>String(y.id)===String(editingPackId));if(x){x.img=d;save();draw()}})"></label>${p.img?`<img src="${E(p.img)}" width="120" alt="Pack artwork"><button type="button" onclick="removePackImage('${String(p.id).replace(/'/g, "\\'")}')">Remove image</button>`:''}<div class="row">${btn('Save pack changes','savePackChanges()','go')}${btn('Cancel editing','cancelPackEdit()')}</div>`:`<h2>Create a pack</h2><label>Pack name<input id="pn" placeholder="Pack name"></label><label>Set pack image<input id="pimg" type="file" accept="image/*" onchange="pickNewArt(this.files[0])"></label><div id="gtNewPackPreview">${pendingPackImage?`<img src="${pendingPackImage}" alt="Pack preview" width="120">`:''}</div><label>Pack opening cost in Gold (0 = free)<input id="pp" type="number" min="0" step="1" value="0"></label>${rboxes('p',G.a.rc)}<h3>Included card sets</h3>${G.sets.map(s=>`<label><input type="checkbox" class="ps" value="${E(s)}" style="width:auto"> ${E(s)}</label>`).join('')}${btn('Create pack','addPack()','go')}`;
     return `<h1>Pack creator</h1><p class="mute">You can edit, rename, reprice, change included sets and rarity rules, or delete packs at any time.</p>${form}<h2>Your packs</h2><div class="grid">${G.packs.map((x,i)=>`<fieldset><b>${E(x.n)}</b> <button type="button" aria-label="Rename pack" title="Rename pack" onclick="const r=document.getElementById('gtRow${i}');r.style.display=r.style.display==='none'?'':'none'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></button><div id="gtRow${i}" style="display:none"><input id="gtPackRename${i}" type="text" maxlength="80" value="${E(x.n)}" aria-label="New name for ${E(x.n)}"><button type="button" class="go" onclick="renamePackDirect(${i})">Save name</button></div><p>${E((x.sets||[]).join(', '))}</p><p>Opening cost: ${Math.max(0,+x.price||0)} Gold</p><p class="mute">${L(G.a.rar).map(r=>{const v=rc(x.rc||G.a.rc,r);return E(r)+': '+v.n+(v.m==='Required'?' guaranteed':'% chance')}).join(' · ')}</p>${x.img?`<img src="${E(x.img)}" width="120" alt="${E(x.n)} artwork">`:''}<div class="row">${btn('Edit pack',`editPack('${String(x.id).replace(/'/g,"\\'")}')`)}${btn('Delete pack',`deletePack('${String(x.id).replace(/'/g,"\\'")}')`,'danger')}</div></fieldset>`).join('')||'<p class="mute">No packs created yet.</p>'}</div>`;
   };
   window.editPack=function(id){const p=G.packs.find(x=>String(x.id)===String(id));if(!p)return;editingPackId=p.id;draw()};
@@ -2985,6 +3105,33 @@ const tDel=id=>{if(armed!==id){armed=id;tNote='Press Delete tournament again to 
 function tCreate(){const v=i=>document.getElementById(i).value.trim(),name=v('tn'),o=v('to'),c=v('tc');if(!sb||!me){msg='Sign in first.';return draw()}
 if(!name||!o||!c||new Date(c)<=new Date(o)){msg='Enter a name and a closing time after the opening time.';return draw()}
 msg='';tDone(sb.from('tournaments').insert({name,game:v('tg'),opens:new Date(o).toISOString(),closes:new Date(c).toISOString(),max:Math.max(2,Math.min(64,+v('tm')||16))}),'Tournament created.')}
+
+// Personal card sleeves: keep a library of backs and let the player switch the active one.
+const profilePageBase=profilePage;
+function sleeveLibrary(){
+  S.profile=S.profile||{};const p=S.profile;p.sleeves=Array.isArray(p.sleeves)?p.sleeves:[];
+  // Migrate the original single-sleeve setting without losing the image.
+  if(p.sleeve&&!p.sleeves.some(x=>x&&x.img===p.sleeve)){const id='sleeve_legacy';p.sleeves.unshift({id,name:'My first sleeve',img:p.sleeve});p.activeSleeveId=id;}
+  if(!p.activeSleeveId&&p.sleeves.length)p.activeSleeveId=p.sleeves[0].id;
+  const active=p.sleeves.find(x=>x&&x.id===p.activeSleeveId)||p.sleeves[0];
+  p.sleeve=active?active.img:'';
+  return {p,active};
+}
+profilePage=function(){
+  let html=profilePageBase();const {p,active}=sleeveLibrary();
+  const items=p.sleeves.map((x,i)=>`<article class="tc" style="display:inline-flex;vertical-align:top;flex-direction:column;gap:8px;width:170px;margin:6px;border:2px solid ${x.id===p.activeSleeveId?'var(--felt)':'var(--line, #777)'};padding:10px;border-radius:12px"><img src="${E(x.img)}" alt="${E(x.name||'Card sleeve')}" style="width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:7px"><b>${E(x.name||`Sleeve ${i+1}`)}</b>${x.id===p.activeSleeveId?'<span class="mute">Currently active</span>':`<button type="button" onclick="selectPersonalSleeve('${E(x.id)}')">Use this sleeve</button>`}<button type="button" onclick="deletePersonalSleeve('${E(x.id)}')">Remove</button></article>`).join('');
+  const section=`<h2>My card sleeves</h2><section class="tc"><p class="mute">Upload multiple 2.5 × 3.5 inch proportion images (5:7 ratio). Keep a library of card backs and switch between them whenever you want. Your active sleeve is used on your own face-down cards.</p><label>Add card backs<input type="file" accept="image/png,image/jpeg,image/webp" multiple onchange="uploadPersonalSleeves(this)"></label><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">${items||'<p class="mute">No card backs yet. Upload one or more images to get started.</p>'}</div>${active?`<p class="mute">Active card back: <b>${E(active.name||'Card sleeve')}</b></p>`:''}<p class="mute" id="sleeveStatus"></p></section>`;
+  return html.replace('<h2>App appearance</h2>',section+'<h2>App appearance</h2>');
+};
+window.selectPersonalSleeve=function(id){const {p}=sleeveLibrary(),item=p.sleeves.find(x=>x&&x.id===id);if(!item)return;p.activeSleeveId=id;p.sleeve=item.img;save();draw()};
+window.deletePersonalSleeve=function(id){const {p}=sleeveLibrary();p.sleeves=p.sleeves.filter(x=>x&&x.id!==id);if(p.activeSleeveId===id)p.activeSleeveId=p.sleeves.length?p.sleeves[0].id:'';const active=p.sleeves.find(x=>x.id===p.activeSleeveId);p.sleeve=active?active.img:'';save();draw()};
+window.uploadPersonalSleeves=function(input){const files=Array.from(input&&input.files||[]);if(!files.length)return;const status=document.getElementById('sleeveStatus');let remaining=files.length,added=0;const finish=()=>{remaining--;if(remaining===0){save();if(status)status.textContent=added?`${added} card back${added===1?'':'s'} added to your sleeve library.`:'No card backs were added.';draw()}};
+ files.forEach(file=>{if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>8*1024*1024){if(status)status.textContent='Some files were skipped. Use JPG, PNG, or WebP images under 8 MB each.';finish();return}const reader=new FileReader();reader.onload=()=>{const im=new Image();im.onload=()=>{try{const w=500,h=700,scale=Math.max(w/im.width,h/im.height),sw=w/scale,sh=h/scale,sx=(im.width-sw)/2,sy=(im.height-sh)/2,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');ctx.drawImage(im,sx,sy,sw,sh,0,0,w,h);const data=canvas.toDataURL('image/jpeg',.86),{p}=sleeveLibrary(),id='sleeve_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);p.sleeves.push({id,name:file.name.replace(/\.[^.]+$/,'')||`Sleeve ${p.sleeves.length+1}`,img:data});if(!p.activeSleeveId){p.activeSleeveId=id;p.sleeve=data}added++}catch(e){if(status)status.textContent='A card back could not be processed.'}finish()};im.onerror=()=>{if(status)status.textContent='An image could not be opened.';finish()};im.src=reader.result};reader.onerror=()=>{if(status)status.textContent='A file could not be read.';finish()};reader.readAsDataURL(file)});input.value='';
+};
+// Keep compatibility with older UI hooks that call the singular upload name.
+window.uploadPersonalSleeve=window.uploadPersonalSleeves;
+window.removePersonalSleeve=function(){const {p}=sleeveLibrary();if(p.activeSleeveId)deletePersonalSleeve(p.activeSleeveId)};
+
 const draw9=draw;draw=function(){draw9();const main=document.querySelector('#app main');if(!main)return;
 if(!G&&view==='home'&&!main.querySelector('#tbtn'))main.insertAdjacentHTML('afterbegin','<button id="tbtn" class="go" onclick="view=\'tourney\';draw()">Tournaments</button>');
 if(!G&&view==='tourney'){const own=S.games.filter(g=>g.status==='Published'&&isOwner(g));
@@ -2993,4 +3140,533 @@ if(G&&owner&&(view==='sets'||view==='packs')){const list=view==='sets'?G.sets:G.
 main.insertAdjacentHTML('beforeend',`<h2>Delete ${view}</h2>${list.map((n,i)=>`<p>${E(n)} ${btn('Delete',`${fn}(${i})`)}</p>`).join('')}`)}};
 setInterval(()=>{if(armed==='')tList()},10000);draw();
 </script>
+<script>
+function setPackArt(i,f){const p=G&&owner&&G.packs[i];if(p&&f)art(f,d=>{p.img=d;save();msg='Pack image saved.';draw()},250,350)}
+function setPackPrice(i,v){const p=G&&owner&&G.packs[i];if(!p)return;p.price=Math.max(0,Math.floor(+v)||0);save();msg='Pack price saved.';draw()}
+</script>
+<script>
+var newArt='';
+function pickNewArt(f){if(f)art(f,d=>{newArt=d;const p=document.getElementById('gtNewPackPreview');if(p)p.innerHTML=`<img src="${E(d)}" alt="Pack preview" width="120">`},250,350)}
+const addPack0=addPack;addPack=function(){const n=G.packs.length;addPack0();if(G.packs.length>n&&newArt){G.packs[G.packs.length-1].img=newArt;newArt='';save();draw()}};
+</script>
+<script>
+/* Per-deck rules and starting-area settings. */
+(function(){
+  const priorRenderDeckBuilder=renderDeckBuilder;
+  const rulePanel=(d,creating=false)=>{
+    const rules=d?.rulesText||'';
+    const start=d?.startArea||'Play area';
+    const areas=(d?.scenarioAreas||[]).join(', ');
+    const startingCount=Math.max(0,Math.floor(Number(d?.startingInPlayCount)||0));
+    return `<fieldset class="gt-deck-rules"><legend>${creating?'Deck rules':'Deck rules & starting setup'}</legend>
+      <p class="mute">Set instructions that apply to this deck, where cards begin, and any extra areas players may need for different situations.</p>
+      <label>Deck rules<textarea id="deckRulesText" rows="5" placeholder="Example: Each player starts with one Leader in the play area. Sideboard cards may only be swapped between games." ${creating?'':'onchange="saveDeckRules('+activeDeckIndex+')"'}>${E(rules)}</textarea></label>
+      <label>Starting area<select id="deckStartArea" ${creating?'':'onchange="saveDeckRules('+activeDeckIndex+')"'}>${['Play area','Battlefield','Bench','Command zone','Reserve area','No starting card area'].map(x=>`<option value="${E(x)}" ${x===start?'selected':''}>${E(x)}</option>`).join('')}</select></label>
+      <label>How many cards start in play?<input id="deckStartingInPlayCount" type="number" min="0" max="99" step="1" value="${startingCount}" ${creating?'':'onchange="saveDeckRules('+activeDeckIndex+')"'}></label>
+      <p class="mute">Set to 0 if players begin with no cards in the starting area. This is the number of cards each player starts with in the selected area.</p>
+      <label>Additional areas for different situations<input id="deckScenarioAreas" value="${E(areas)}" placeholder="Side deck, Extra deck, Reserve" ${creating?'':'onchange="saveDeckRules('+activeDeckIndex+')"'}></label>
+      <p class="mute">Separate area names with commas. These areas will be added to this deck so cards can be organized for the situations your rules describe.</p>
+      ${creating?'':'<button type="button" class="go" onclick="saveDeckRules('+activeDeckIndex+')">Save deck rules</button>'}
+    </fieldset>`;
+  };
+  window.saveDeckRules=function(i){
+    const d=G?.decks?.[i];if(!d)return;
+    d.rulesText=String(document.getElementById('deckRulesText')?.value||'');
+    d.startArea=String(document.getElementById('deckStartArea')?.value||'Play area');
+    d.startingInPlayCount=Math.max(0,Math.min(99,Math.floor(Number(document.getElementById('deckStartingInPlayCount')?.value)||0)));
+    const names=String(document.getElementById('deckScenarioAreas')?.value||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>x.slice(0,40));
+    d.scenarioAreas=[...new Set(names.map(x=>x.toLowerCase()))].map(k=>names.find(x=>x.toLowerCase()===k));
+    d.extraZones=Array.isArray(d.extraZones)?d.extraZones:[];
+    d.scenarioAreas.forEach(name=>{if(!d.extraZones.some(z=>String(z.name).toLowerCase()===name.toLowerCase()))d.extraZones.push({name,c:{}})});
+    save();msg='Deck rules and starting areas saved.';draw();
+  };
+  renderDeckBuilder=function(){
+    let html=priorRenderDeckBuilder();
+    if(!G)return html;
+    if(!G.decks?.length){
+      const panel=rulePanel({rulesText:'',startArea:'Play area',scenarioAreas:[]},true);
+      return html.replace(/<\/h1>/, '</h1>'+panel);
+    }
+    const d=G.decks[Math.max(0,Math.min(activeDeckIndex,G.decks.length-1))];
+    const panel=rulePanel(d,false);
+    const marker='<h2>Card database</h2>';
+    return html.includes(marker)?html.replace(marker,panel+marker):html+panel;
+  };
+  const priorAddDeckWithRules=addDeck;
+  addDeck=function(){
+    const before=G?.decks?.length||0;
+    const formRules=String(document.getElementById('deckRulesText')?.value||'');
+    const formStart=String(document.getElementById('deckStartArea')?.value||'Play area');
+    const formStartingCount=Math.max(0,Math.min(99,Math.floor(Number(document.getElementById('deckStartingInPlayCount')?.value)||0)));
+    const formAreas=String(document.getElementById('deckScenarioAreas')?.value||'');
+    priorAddDeckWithRules();
+    if((G?.decks?.length||0)>before){
+      const d=G.decks[G.decks.length-1];
+      d.rulesText=formRules;
+      d.startArea=formStart;
+      d.startingInPlayCount=formStartingCount;
+      const names=formAreas.split(',').map(x=>x.trim()).filter(Boolean).map(x=>x.slice(0,40));
+      d.scenarioAreas=[...new Set(names.map(x=>x.toLowerCase()))].map(k=>names.find(x=>x.toLowerCase()===k));
+      d.extraZones=Array.isArray(d.extraZones)?d.extraZones:[];
+      d.scenarioAreas.forEach(name=>{if(!d.extraZones.some(z=>String(z.name).toLowerCase()===name.toLowerCase()))d.extraZones.push({name,c:{}})});
+      save();draw();
+    }
+  };
+})();
+</script>
+
+<script id="gt-zone-rules-during-setup">
+(function(){
+ const defs=[['starting','Starts in Play'],['main','Starts in Main Deck'],['second','Starts in Second Deck'],['hand','Starts in Hand'],['discard','Discard'],['expel','Expel'],['facedown','Facedown Pile'],['sideboard','Sideboard'],['tokens','Tokens']];
+ window.renderZoneRuleSetup=function(){
+   if(!G||G.done)return '';
+   G.a=G.a||{};G.a.zoneRules=G.a.zoneRules||{};
+   return `<section class="row"><div><h2>Deck zone card limits</h2><p class="mute">Set the required number of cards for every zone. Choose one exact number, or set a minimum and maximum. These rules apply to every deck in this TCG.</p><div class="gt-zone-limit-grid">${defs.map(([id,label])=>{const r=G.a.zoneRules[id]||{};return `<fieldset><legend>${label}</legend><label>Rule<select id="zr_${id}_mode" onchange="saveZoneRule('${id}')"><option value="" ${!r.mode?'selected':''}>Choose a rule</option><option value="exact" ${r.mode==='exact'?'selected':''}>Exactly one number</option><option value="range" ${r.mode==='range'?'selected':''}>Minimum and maximum</option></select></label>${r.mode==='range'?`<label>Minimum cards<input id="zr_${id}_min" type="number" min="0" max="999" step="1" value="${Number(r.min??0)}" onchange="saveZoneRule('${id}')"></label><label>Maximum cards<input id="zr_${id}_max" type="number" min="0" max="999" step="1" value="${Number(r.max??0)}" onchange="saveZoneRule('${id}')"></label>`:r.mode==='exact'?`<label>Number of cards<input id="zr_${id}_value" type="number" min="0" max="999" step="1" value="${Number(r.value??0)}" onchange="saveZoneRule('${id}')"></label>`:'<small>Choose exact number or minimum and maximum.</small>'}</fieldset>`}).join('')}</div></div><aside>For example, set Starts in Hand to exactly 5, or set Main Deck to a minimum of 40 and maximum of 60. Players will drag cards into each zone when building their decks.</aside></section>`;
+ };
+ window.saveZoneRule=function(id){if(!G||G.done)return;G.a.zoneRules=G.a.zoneRules||{};const mode=$('zr_'+id+'_mode')?.value||'';let r={mode};if(mode==='exact')r.value=Math.max(0,Math.min(999,Math.floor(Number($('zr_'+id+'_value')?.value)||0)));if(mode==='range'){r.min=Math.max(0,Math.min(999,Math.floor(Number($('zr_'+id+'_min')?.value)||0)));r.max=Math.max(0,Math.min(999,Math.floor(Number($('zr_'+id+'_max')?.value)||0)));}G.a.zoneRules[id]=r;save();draw()};
+ const oldFinish=finish;
+ finish=function(){if(G&&!G.done){const missing=defs.filter(([id])=>{const r=G.a?.zoneRules?.[id];return !r||!['exact','range'].includes(r.mode)||(r.mode==='range'&&Number(r.min)>Number(r.max))});if(missing.length){msg='Set an exact number or a minimum and maximum for: '+missing.map(x=>x[1]).join(', ');return draw()}}return oldFinish()};
+ const oldDrop=window.gtDeckDropOn;
+ window.gtDeckDropOn=function(ev,to){
+   ev.preventDefault();ev.currentTarget.classList.remove('gt-dnd-over');let p;try{p=JSON.parse(ev.dataTransfer.getData('text/plain'))}catch(_){return}if(!p||!p.id||p.from===to)return;
+   const d=G?.decks?.[activeDeckIndex];if(!d)return;
+   const r=G.a?.zoneRules?.[to];let max=null;if(r?.mode==='exact')max=Number(r.value);else if(r?.mode==='range')max=Number(r.max);
+   if(max!==null&&Number.isFinite(max)){const totalNow=Object.values(to==='main'?(d.c||{}):to==='starting'?(d.startingCards||{}):(d.zones?.[to]||{})).reduce((n,v)=>n+(Number(v)||0),0);if(totalNow>=max){msg='That zone has reached its maximum of '+max+' cards.';return draw()}}
+   if(typeof oldDrop==='function')return oldDrop(ev,to);
+ };
+ const oldBuilder=renderDeckBuilder;
+ renderDeckBuilder=function(){let html=oldBuilder();
+   return html.replace(/<section class="gt-dnd-area"([^>]*?)><h2>([^<]+)<\/h2><p class="gt-dnd-hint">/g,(full,attrs,label)=>{const z=defs.find(x=>x[1]===label);if(!z)return full;const r=G.a?.zoneRules?.[z[0]]||{};let rule='';if(r.mode==='exact')rule='Required: exactly '+r.value;else if(r.mode==='range')rule='Required: '+r.min+'–'+r.max;return `<section class="gt-dnd-area"${attrs}><h2>${label}</h2>${rule?`<p class="gt-dnd-hint">${rule}</p>`:''}<p class="gt-dnd-hint">`});
+ };
+})();
+</script>
+
+
+<script id="gt-zone-quantity-and-required-ranges">
+(function(){
+ const defs=[['starting','Starts in Play'],['main','Starts in Main Deck'],['second','Starts in Second Deck'],['hand','Starts in Hand'],['discard','Discard'],['expel','Expel'],['facedown','Facedown Pile'],['sideboard','Sideboard'],['tokens','Tokens']];
+ const cardBy=id=>(G?.cards||[]).find(c=>String(c.id)===String(id));
+ const data=(d,z)=>{if(z==='main')return d.c||(d.c={});if(z==='starting')return d.startingCards||(d.startingCards={});d.zones=d.zones||{};return d.zones[z]||(d.zones[z]={})};
+ const total=o=>Object.values(o||{}).reduce((a,n)=>a+Math.max(0,Math.floor(Number(n)||0)),0);
+ const range=(id)=>G?.a?.deckZoneRanges?.[id]||{min:0,max:999};
+ const maxFor=id=>Math.max(0,Math.floor(Number(range(id).max)||0));
+ const minFor=id=>Math.max(0,Math.floor(Number(range(id).min)||0));
+ window.setDeckZoneCopies=function(zone,id,value){
+   const d=G?.decks?.[activeDeckIndex],c=cardBy(id);if(!d||!c)return;
+   const n=Math.max(0,Math.min(999,Math.floor(Number(value)||0))),obj=data(d,zone),old=Number(obj[id])||0;
+   const cardLimit=Number(c.limit)||0;if(cardLimit&&n>cardLimit){msg='This card is limited to '+cardLimit+' copies per deck.';return draw()}
+   const nextTotal=total(obj)-old+n,cap=maxFor(zone);if(cap&&nextTotal>cap){msg='This pile allows at most '+cap+' cards.';return draw()}
+   if(n===0)delete obj[id];else obj[id]=n;save();draw();
+ };
+ window.gtDeckDropOn=function(ev,to){
+   ev.preventDefault();ev.currentTarget.classList.remove('gt-dnd-over');let p;try{p=JSON.parse(ev.dataTransfer.getData('text/plain'))}catch(_){return}if(!p||!p.id||p.from===to)return;
+   const d=G?.decks?.[activeDeckIndex],c=cardBy(p.id);if(!d||!c)return;
+   if(to==='special'){if(!(isLeaderType(c.type)||isLeaderType(c.role)||isLeaderType(c.category))){msg='Only a special-type card can go in this slot.';return draw()}d.leaderId=c.id;save();draw();return}
+   if(isLeaderType(c.type)||isLeaderType(c.role)||isLeaderType(c.category)){msg='Special cards belong in the special card slot.';return draw()}
+   const dest=data(d,to),current=Number(dest[p.id])||0,src=p.from&&p.from!=='database'?data(d,p.from):null;
+   const moving=p.from&&p.from!=='database';
+   if(moving){const n=Number(src[p.id])||0;if(n<=1)delete src[p.id];else src[p.id]=n-1;}
+   const newCount=current+1,cardLimit=Number(c.limit)||0;if(cardLimit&&newCount>cardLimit){if(moving)src[p.id]=(Number(src[p.id])||0)+1;msg='This card is limited to '+cardLimit+' copies per deck.';return draw()}
+   const cap=maxFor(to);if(cap&&total(dest)>=cap){if(moving)src[p.id]=(Number(src[p.id])||0)+1;msg='This pile allows at most '+cap+' cards.';return draw()}
+   dest[p.id]=newCount;save();draw();
+ };
+ window.renderDeckZoneSettings=function(){
+   if(!G||!owner)return '<h1>Deck Zone Limits</h1><p>Only the TCG creator can change these settings.</p>';
+   G.a=G.a||{};G.a.deckZoneRanges=G.a.deckZoneRanges||{};
+   return `<h1>Deck Zone Limits</h1><p class="mute">Set a required minimum and maximum for every pile. Players drag each card into a pile once, then set its copy count. These rules apply to every deck in this TCG.</p><div class="gt-zone-limit-grid">${defs.map(([id,label])=>{const r=G.a.deckZoneRanges[id]||{min:0,max:999};return `<fieldset><legend>${label}</legend><label>Minimum cards<input type="number" min="0" max="999" step="1" value="${Number(r.min??0)}" onchange="saveCreatorZoneRange('${id}','min',this.value)"></label><label>Maximum cards<input type="number" min="0" max="999" step="1" value="${Number(r.max??999)}" onchange="saveCreatorZoneRange('${id}','max',this.value)"></label></fieldset>`}).join('')}</div>${btn('Back to creator home',"go('home2')")}`;
+ };
+ window.saveCreatorZoneRange=function(id,which,value){if(!owner||!G)return;G.a=G.a||{};G.a.deckZoneRanges=G.a.deckZoneRanges||{};const r=G.a.deckZoneRanges[id]||{min:0,max:999};r[which]=Math.max(0,Math.min(999,Math.floor(Number(value)||0)));if(r.min>r.max){msg='Minimum cannot be greater than maximum.';draw();return}G.a.deckZoneRanges[id]=r;save();msg='Pile minimum and maximum saved.';draw()};
+ const oldBuilder=renderDeckBuilder;
+ renderDeckBuilder=function(){
+   let html=oldBuilder();
+   // Show one tile per unique card, with a quantity field rather than requiring repeated drag-and-drop.
+   html=html.replace(/<article class="gt-dnd-card" draggable="true" ondragstart="gtDeckDragStart\(event,([^,]+),([^\)]+)\)"><img src="([^"]*)" alt="([^"]*)"><b>([^<]*)<\/b><\/article>/g,(full,id,from,src,alt,name)=>full);
+   return html;
+ };
+ // Replace the zone renderer used by the drag-and-drop builder with one tile and an editable copy count.
+ const oldRender=renderDeckBuilder;
+ renderDeckBuilder=function(){let html=oldRender();
+   // Quantities are rendered directly in each zone; database cards remain single draggable tiles.
+   for(const [id,label] of defs){
+     const d=G?.decks?.[activeDeckIndex];if(!d)break;const entries=Object.entries(data(d,id)).filter(([cid,n])=>Number(n)>0&&cardBy(cid));
+     const gallery=`<div class="gt-dnd-gallery">${entries.map(([cid,n])=>{const c=cardBy(cid);return `<article class="gt-dnd-card"><img src="${E(c.img||'')}" alt="${E(c.name)}"><b>${E(c.name)}</b><label class="gt-copy-count">Copies <input type="number" min="0" max="999" value="${Number(n)||0}" onchange="setDeckZoneCopies('${id}',${JSON.stringify(cid)},this.value)"></label><button type="button" onclick="setDeckZoneCopies('${id}',${JSON.stringify(cid)},0)">Remove</button></article>`}).join('')||'<span class="mute">Drop cards here</span>'}</div>`;
+     const re=new RegExp(`(<section class="gt-dnd-area"[^>]*data-drop-zone="${id}"[\\s\\S]*?<div class="gt-dnd-gallery">)[\\s\\S]*?(<\\/div><\\/section>)`);
+     html=html.replace(re,`$1${gallery.slice('<div class="gt-dnd-gallery">'.length,-'</div>'.length)}$2`);
+   }
+   return html;
+ };
+ // The Test TCG must also have explicit min/max values configured for every pile.
+ const oldTestGame=testGame;
+ testGame=function(){oldTestGame();const g=S.games[S.games.length-1];if(g&&g.name==='Test TCG'){g.a=g.a||{};g.a.deckZoneRanges={};defs.forEach(([id])=>g.a.deckZoneRanges[id]={min:0,max:999});save()}};
+})();
+</script>
+<style id="gt-copy-count-style">.gt-copy-count{display:flex;align-items:center;gap:6px;font-size:12px}.gt-copy-count input{width:58px;min-width:0;padding:4px}.gt-dnd-card button{margin-top:4px}</style>
+
+<script id="gt-required-zone-minmax-setup">
+(function(){
+ const defs=[['starting','Starts in Play'],['main','Starts in Main Deck'],['second','Starts in Second Deck'],['hand','Starts in Hand'],['discard','Discard'],['expel','Expel'],['facedown','Facedown Pile'],['sideboard','Sideboard'],['tokens','Tokens']];
+ window.renderZoneRuleSetup=function(){if(!G||G.done)return '';G.a=G.a||{};G.a.deckZoneRanges=G.a.deckZoneRanges||{};return `<section><h2>Deck pile requirements</h2><p class="mute">Set both a minimum and maximum for every pile. Use 0 for a pile that may be empty. These limits apply to every deck in this TCG.</p><div class="gt-zone-limit-grid">${defs.map(([id,label])=>{const r=G.a.deckZoneRanges[id]||{};return `<fieldset><legend>${label}</legend><label>Minimum cards<input id="zr_${id}_min" type="number" min="0" max="999" value="${r.min??''}" placeholder="Required minimum" onchange="saveCreatorZoneRange('${id}','min',this.value)"></label><label>Maximum cards<input id="zr_${id}_max" type="number" min="0" max="999" value="${r.max??''}" placeholder="Required maximum" onchange="saveCreatorZoneRange('${id}','max',this.value)"></label></fieldset>`}).join('')}</div></section>`};
+ const previousFinish=finish;
+ finish=function(){if(G&&!G.done){const missing=defs.filter(([id])=>{const r=G.a?.deckZoneRanges?.[id];return !r||r.min===undefined||r.max===undefined||Number(r.min)<0||Number(r.max)<Number(r.min)});if(missing.length){msg='Enter a valid minimum and maximum for every pile: '+missing.map(x=>x[1]).join(', ');return draw()}}return previousFinish()};
+})();
+</script>
+
+
+<script id="gt-test-tcg-rules-migration-final">
+(function(){
+  const pileDefs=[['starting','Starts in Play'],['main','Starts in Main Deck'],['second','Starts in Second Deck'],['hand','Starts in Hand'],['discard','Discard'],['expel','Expel'],['facedown','Facedown Pile'],['sideboard','Sideboard'],['tokens','Tokens']];
+  function isTest(g){return !!g && /^Test TCG$/i.test(String(g.name||'').trim());}
+  function applyTestRules(g){
+    if(!isTest(g))return;
+    g.a=g.a||{};g.a.deckZoneRanges=g.a.deckZoneRanges||{};
+    // The sample TCG explicitly defines a minimum and maximum for every pile.
+    pileDefs.forEach(([id])=>{const r=g.a.deckZoneRanges[id]||{};let min=Number(r.min),max=Number(r.max);if(!Number.isInteger(min)||min<0)min=0;if(!Number.isInteger(max)||max<min)max=60;g.a.deckZoneRanges[id]={min,max};});
+    // The sample cards need real copy limits; blank limits previously made the
+    // sample inconsistent with the creator's per-card copy-limit rules.
+    (g.cards||[]).forEach(c=>{const n=Number(c.limit);if(!Number.isInteger(n)||n<1)c.limit=3;});
+    g.decks=(g.decks||[]).map(d=>{d.zones=d.zones||{};d.startingCards=d.startingCards||{};return d;});
+  }
+  // Migrate an already-created Test TCG immediately, not just newly generated ones.
+  (S.games||[]).forEach(applyTestRules);
+  if(typeof testGame==='function'){
+    const previous=testGame;
+    testGame=function(){const before=S.games.length;const result=previous.apply(this,arguments);const candidates=S.games.slice(before);candidates.forEach(applyTestRules);const existing=S.games.find(isTest);if(existing)applyTestRules(existing);save();draw();return result;};
+  }
+  // Re-apply after loading/switching into the sample game so older saved copies
+  // cannot leave its pile requirements or card limits blank.
+  const previousDraw=draw;
+  draw=function(){if(isTest(G))applyTestRules(G);return previousDraw.apply(this,arguments)};
+})();
+</script>
+
 </body></html>
+
+<style>.trade-binder{margin:12px 0;padding:12px}.trade-binder>summary{cursor:pointer;padding:8px;font-size:1.05rem}.trade-binder[open]>summary{margin-bottom:12px}.trade-binder .grid .tc img{width:100%;max-height:210px;object-fit:contain;border-radius:8px}</style>
+
+<script>
+/* Starting-in-play cards: dedicated free area, separate from the main deck. */
+(function(){
+  const oldRenderDeckBuilder=renderDeckBuilder;
+  const oldAddDeck=addDeck;
+  const oldAddCardToPile=addCardToPile;
+  const cleanRulesPanel=s=>s.replace(/<fieldset class="gt-deck-rules">[\s\S]*?<\/fieldset>/g,'');
+  const startingPanel=(d,creating=false)=>{
+    const limit=Math.max(0,Math.min(99,Math.floor(Number(d?.startingInPlayCount)||0)));
+    const chosen=d?.startingCards||{};
+    const total=Object.values(chosen).reduce((a,n)=>a+Math.max(0,Number(n)||0),0);
+    const cards=Object.entries(chosen).filter(([id,n])=>Number(n)>0).map(([id,n])=>G.cards.find(c=>String(c.id)===String(id))).filter(Boolean);
+    return `<fieldset class="gt-starting-play"><legend>Starting cards in play</legend>
+      <label>How many cards can each player start with?<input id="deckStartingInPlayCount" type="number" min="0" max="99" step="1" value="${limit}" ${creating?'':'onchange="saveStartingPlayCount('+activeDeckIndex+',this.value)"'}></label>
+      <p class="mute">Set the number, then add cards from the Card Database to this free starting area. These cards do not count toward the main deck size or card copy limits.</p>
+      ${creating?'<p class="mute">This setting will be saved when you create the deck.</p>':`<p><b>Selected: ${total} / ${limit}</b></p><div class="deck-current-gallery">${cards.map(c=>`<div class="deck-current-card"><img src="${E(c.img)}" alt="${E(c.name)}"><b>${E(c.name)}</b><small>×${Number(chosen[c.id])||0}</small><div>${btn('−',`removeStartingPlayCard(${JSON.stringify(c.id)})`)}</div></div>`).join('')||'<p class="mute">No starting cards selected yet. Add them from the Card Database below.</p>'}</div>`}
+    </fieldset>`;
+  };
+  window.saveStartingPlayCount=function(i,v){const d=G?.decks?.[i];if(!d)return;d.startingInPlayCount=Math.max(0,Math.min(99,Math.floor(Number(v)||0)));d.startingCards=d.startingCards||{};let total=Object.values(d.startingCards).reduce((a,n)=>a+(Number(n)||0),0);if(total>d.startingInPlayCount){d.startingCards={};msg='Starting-card selection cleared because it exceeded the new limit.'}else msg='Starting cards limit saved.';save();draw()};
+  window.addStartingPlayCard=function(id){const d=G?.decks?.[activeDeckIndex],c=G?.cards?.find(x=>String(x.id)===String(id));if(!d||!c)return;d.startingCards=d.startingCards||{};const total=Object.values(d.startingCards).reduce((a,n)=>a+(Number(n)||0),0),limit=Math.max(0,Number(d.startingInPlayCount)||0);if(total>=limit){msg='The starting-in-play area is full. Increase its card limit first.';return draw()}d.startingCards[id]=(Number(d.startingCards[id])||0)+1;deckAddCardId=null;save();msg=c.name+' added to Starting Cards in Play. This card is free.';draw()};
+  window.removeStartingPlayCard=function(id){const d=G?.decks?.[activeDeckIndex];if(!d?.startingCards)return;const n=Number(d.startingCards[id])||0;if(n<=1)delete d.startingCards[id];else d.startingCards[id]=n-1;save();draw()};
+  window.saveDeckRules=undefined;
+  renderDeckBuilder=function(){
+    let html=cleanRulesPanel(oldRenderDeckBuilder());
+    if(!G)return html;
+    if(!G.decks?.length){const panel=startingPanel({startingInPlayCount:0},true);return html.replace('</h1>','</h1>'+panel)}
+    const d=G.decks[Math.max(0,Math.min(activeDeckIndex,G.decks.length-1))];
+    const panel=startingPanel(d,false);
+    return html.replace('<h2>Main deck</h2>',panel+'<h2>Main deck</h2>');
+  };
+  addDeck=function(){const n=Math.max(0,Math.min(99,Math.floor(Number(document.getElementById('deckStartingInPlayCount')?.value)||0)));const before=G?.decks?.length||0;oldAddDeck();if((G?.decks?.length||0)>before){const d=G.decks[G.decks.length-1];d.startingInPlayCount=n;d.startingCards={};save();draw()}};
+  addCardToPile=function(id,delta){
+    const target=V('deckDestination')||'main';
+    if(target==='starting'){addStartingPlayCard(id);return}
+    return oldAddCardToPile(id,delta);
+  };
+  const oldDatabaseHtml=deckDatabaseHtml;
+  deckDatabaseHtml=function(){
+    const d=G?.decks?.[activeDeckIndex];if(!d)return oldDatabaseHtml();
+    let q=String(deckSearch||'').toLowerCase();
+    let items=G.cards.filter(c=>!!c.img&&[c.name,c.type,c.r,c.set,c.abilityName,c.abilityText,c.desc].join(' ').toLowerCase().includes(q));
+    if(!items.length)return '<p class="mute">No cards with uploaded images match that search.</p>';
+    return `<div class="deck-card-gallery">${items.map(c=>{const special=isLeaderType(c.type)||isLeaderType(c.role)||isLeaderType(c.category),open=String(deckAddCardId)===String(c.id);return `<article class="deck-image-card"><img src="${E(c.img)}" alt="${E(c.name)}"><div class="deck-image-meta"><b>${E(c.name)}</b><small>${E(typeName(c.type))}${c.r?' · '+E(c.r):''}</small><button class="go" onclick="toggleDeckAddMenu(${JSON.stringify(c.id)})">＋ Add</button>${open?`<div class="deck-add-options"><label>Add this card to<select id="deckDestination"><option value="${special?'special':'main'}">${special?E(G.a.specialSlotLabel||'Special card slot'):'Main deck'}</option><option value="starting">Starting cards in play (free)</option>${Object.keys(d.piles||{}).map(n=>`<option value="${E(n)}">${E(n)}</option>`).join('')}<option value="new">Create a new card area…</option></select></label><label>New area name<input id="newPileName" placeholder="e.g. Side deck / Extra deck"></label><button onclick="addCardToPile(${JSON.stringify(c.id)},1)">Confirm add</button></div>`:''}</div></article>`}).join('')}</div>`;
+  };
+})();
+</script>
+<script>
+/* Fixed deck zones and per-zone card counters. */
+(function(){
+  const zones=[
+    {id:'starting',label:'Starts in Play',field:'startingCards'},
+    {id:'main',label:'Starts in Main Deck',field:'c'},
+    {id:'second',label:'Starts in Second Deck'},
+    {id:'hand',label:'Starts in Hand'},
+    {id:'discard',label:'Discard'},
+    {id:'expel',label:'Expel'},
+    {id:'facedown',label:'Facedown Pile'},
+    {id:'sideboard',label:'Sideboard'},
+    {id:'tokens',label:'Tokens'}
+  ];
+  const sum=o=>Object.values(o||{}).reduce((n,v)=>n+Math.max(0,Math.floor(Number(v)||0)),0);
+  const cardsFor=o=>Object.entries(o||{}).filter(([,n])=>Number(n)>0).map(([id,n])=>({c:G.cards.find(c=>String(c.id)===String(id)),n:Number(n)})).filter(x=>x.c);
+  const zoneData=(d,z)=>z.id==='main'?(d.c||{}):z.id==='starting'?(d.startingCards||{}):((d.zones=d.zones||{}),d.zones[z.id]||(d.zones[z.id]={}));
+  const cardGallery=(d,z)=>{
+    const entries=cardsFor(zoneData(d,z));
+    return `<div class="deck-current-gallery">${entries.map(({c,n})=>`<div class="deck-current-card"><img src="${E(c.img||'')}" alt="${E(c.name)}"><b>${E(c.name)}</b><small>×${n}</small><div><button type="button" onclick="changeDeckZoneCard('${z.id}',${JSON.stringify(c.id)},-1)">−</button><button type="button" onclick="changeDeckZoneCard('${z.id}',${JSON.stringify(c.id)},1)">＋</button></div></div>`).join('')||'<p class="mute">No cards in this area yet.</p>'}</div>`;
+  };
+  const zonePanel=(d,z)=>{
+    const count=sum(zoneData(d,z));
+    const limit=z.id==='starting'?Math.max(0,Number(d.startingInPlayCount)||0):Math.max(0,Number(d.zoneLimits?.[z.id])||0);
+    return `<section class="tc gt-deck-zone"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2>${z.label}</h2><b>${count}/${limit} cards</b></div>${z.id==='starting'?`<label>Maximum starting cards<input type="number" min="0" max="99" value="${limit}" onchange="setDeckZoneLimit('starting',this.value)"></label>`:`<label>Maximum cards (0 = no limit)<input type="number" min="0" max="999" value="${limit}" onchange="setDeckZoneLimit('${z.id}',this.value)"></label>`}${cardGallery(d,z)}</section>`;
+  };
+  window.setDeckZoneLimit=function(id,value){const d=G?.decks?.[activeDeckIndex];if(!d)return;const n=Math.max(0,Math.min(999,Math.floor(Number(value)||0)));if(id==='starting'){d.startingInPlayCount=n;d.startingCards=d.startingCards||{};if(n&&sum(d.startingCards)>n){msg='The starting area already has more cards than this limit. Remove cards or raise the limit.';draw();return}}else{d.zoneLimits=d.zoneLimits||{};d.zoneLimits[id]=n;if(n&&sum(d.zones?.[id])>n){msg='This area already has more cards than the new limit. Remove cards or raise the limit.';draw();return}}save();msg='Deck area limit saved.';draw()};
+  window.changeDeckZoneCard=function(zone,id,delta){const d=G?.decks?.[activeDeckIndex],c=G?.cards?.find(x=>String(x.id)===String(id));if(!d||!c)return;if(zone==='main'){addToDeck(id,delta);return}const z=zones.find(x=>x.id===zone);if(!z)return;const obj=zoneData(d,z),current=Number(obj[id])||0;if(delta>0){const limit=zone==='starting'?Number(d.startingInPlayCount)||0:Number(d.zoneLimits?.[zone])||0;if(limit&&sum(obj)>=limit){msg='This area is full. Increase its maximum first.';return draw()}if(c.limit&&current+1>Number(c.limit)){msg='Copy limit for this card is '+c.limit+'.';return draw()}obj[id]=current+1}else{if(current<=1)delete obj[id];else obj[id]=current-1}save();draw()};
+  const previousRender=renderDeckBuilder;
+  renderDeckBuilder=function(){let html=previousRender();if(!G||!G.decks?.length)return html;const d=G.decks[Math.max(0,Math.min(activeDeckIndex,G.decks.length-1))];html=html.replace(/<fieldset class="gt-starting-play">[\s\S]*?<\/fieldset>/g,'');const panels=zones.map(z=>zonePanel(d,z)).join('');return html.replace(/<h2>Main deck<\/h2>[\s\S]*?<h2>Card database<\/h2>/,panels+'<h2>Card database</h2>');};
+  const previousAdd=addCardToPile;
+  addCardToPile=function(id){const target=V('deckDestination')||'main';if(target==='new'){msg='Custom areas are disabled. Choose one of the listed deck areas.';return draw()}if(target==='special'){addToDeck(id,1);return}if(target==='main'){addToDeck(id,1);return}const z=zones.find(x=>x.id===target);if(z){changeDeckZoneCard(target,id,1);deckAddCardId=null;return}return previousAdd(id)};
+  const previousDatabase=deckDatabaseHtml;
+  deckDatabaseHtml=function(){const html=previousDatabase();return html.replace(/<label>New area name<input id="newPileName"[^>]*><\/label>/g,'').replace(/<select id="deckDestination">([\s\S]*?)<\/select>/g,(m,inside)=>{const first=inside.match(/<option value="(?:special|main)">[\s\S]*?<\/option>/);let options=first?first[0]:'';zones.forEach(z=>{if(z.id==='main')return;options+=`<option value="${z.id}">${z.label}</option>`});return `<select id="deckDestination">${options}</select>`})};
+})();
+</script>
+
+<style id="gt-drag-deck-builder-styles">
+.gt-dnd-area{border:2px dashed var(--line);border-radius:12px;padding:12px;margin:12px 0;min-height:110px;background:var(--card)}
+.gt-dnd-area.gt-dnd-over{border-color:var(--felt);background:color-mix(in srgb,var(--felt) 12%,var(--card))}
+.gt-dnd-area h2,.gt-dnd-area h3{margin:0 0 8px}.gt-dnd-hint{font-size:12px;color:var(--mute);margin:0 0 8px}
+.gt-dnd-card{width:112px;cursor:grab;user-select:none}.gt-dnd-card:active{cursor:grabbing}.gt-dnd-card img{width:100%;height:150px;object-fit:cover;border-radius:8px;display:block}.gt-dnd-card b{display:block;font-size:12px;overflow-wrap:anywhere}.gt-dnd-card small{color:var(--mute)}
+.gt-dnd-gallery{display:flex;flex-wrap:wrap;gap:10px;min-height:54px}.gt-dnd-database .gt-dnd-card{width:104px}
+</style>
+<script id="gt-drag-only-deck-builder">
+(function(){
+ const zoneDefs=[['starting','Starts in Play'],['main','Starts in Main Deck'],['second','Starts in Second Deck'],['hand','Starts in Hand'],['discard','Discard'],['expel','Expel'],['facedown','Facedown Pile'],['sideboard','Sideboard'],['tokens','Tokens']];
+ const cardBy=id=>(G.cards||[]).find(c=>String(c.id)===String(id));
+ const special=c=>c&&(isLeaderType(c.type)||isLeaderType(c.role)||isLeaderType(c.category));
+ const data=(d,z)=>{if(z==='main')return d.c||(d.c={});if(z==='starting')return d.startingCards||(d.startingCards={});d.zones=d.zones||{};return d.zones[z]||(d.zones[z]={});};
+ const total=o=>Object.values(o||{}).reduce((a,n)=>a+(Number(n)||0),0);
+ function transfer(id,to,from){
+   const d=G?.decks?.[activeDeckIndex],c=cardBy(id);if(!d||!c||from===to)return;
+   if(to==='special'){if(!special(c)){msg='Only a special-type card can go in this slot.';return draw()}d.leaderId=c.id;}
+   else {
+     if(special(c)){msg='Special cards belong in the special card slot.';return draw()}
+     const dest=data(d,to),current=Number(dest[id])||0,limit=Number(c.limit)||0;
+     if(limit&&current+1>limit){msg='Copy limit for this card is '+limit+'.';return draw()}
+     if(from&&from!=='database'){
+       if(from==='special'){if(String(d.leaderId)===String(id))delete d.leaderId;}
+       else {const src=data(d,from),n=Number(src[id])||0;if(n<=1)delete src[id];else src[id]=n-1;}
+     }
+     dest[id]=current+1;
+   }
+   save();draw();
+ }
+ window.gtDeckDrop=(id,to,from)=>transfer(id,to,from);
+ window.gtDeckDragStart=function(ev,id,from){ev.dataTransfer.setData('text/plain',JSON.stringify({id:String(id),from}));ev.dataTransfer.effectAllowed='move'};
+ window.gtDeckDragOver=function(ev){ev.preventDefault();ev.dataTransfer.dropEffect='move';ev.currentTarget.classList.add('gt-dnd-over')};
+ window.gtDeckDragLeave=function(ev){ev.currentTarget.classList.remove('gt-dnd-over')};
+ window.gtDeckDropOn=function(ev,to){ev.preventDefault();ev.currentTarget.classList.remove('gt-dnd-over');let p;try{p=JSON.parse(ev.dataTransfer.getData('text/plain'))}catch(_){return}if(p&&p.id)transfer(p.id,to,p.from)};
+ function cardTile(c,n,zone){return `<article class="gt-dnd-card" draggable="true" ondragstart="gtDeckDragStart(event,${JSON.stringify(c.id)},${JSON.stringify(zone)})"><img src="${E(c.img||'')}" alt="${E(c.name)}"><b>${E(c.name)}</b></article>`}
+ function area(d,id,label){const entries=Object.entries(data(d,id)).map(([cid,n])=>({c:cardBy(cid),n:Number(n)||0})).filter(x=>x.c&&x.n>0);return `<section class="gt-dnd-area" data-drop-zone="${id}" ondragover="gtDeckDragOver(event)" ondragleave="gtDeckDragLeave(event)" ondrop="gtDeckDropOn(event,'${id}')"><h2>${label}</h2><p class="gt-dnd-hint">Drag cards here. Drag cards to another area to move them.</p><div class="gt-dnd-gallery">${entries.flatMap(x=>Array.from({length:x.n},()=>cardTile(x.c,1,id))).join('')||'<span class="mute">Drop cards here</span>'}</div></section>`}
+ deckDatabaseHtml=function(){const d=G?.decks?.[activeDeckIndex];if(!d)return '<p>Create a deck to browse the database.</p>';const q=String(deckSearch||'').toLowerCase();const cards=(G.cards||[]).filter(c=>c.img&&[c.name,c.type,c.r,c.set,c.abilityName,c.abilityText,c.desc].join(' ').toLowerCase().includes(q));return `<div class="gt-dnd-gallery gt-dnd-database">${cards.map(c=>cardTile(c,0,'database')).join('')||'<p class="mute">No illustrated cards match your search.</p>'}</div>`};
+ renderDeckBuilder=function(){
+   if(!G.decks.length)return `<h1>Decks</h1>${inp('dn','New deck name')}<label>Deck type<select id="deckKind"><option value="starter">Free starter deck</option><option value="paid">Paid deck</option></select></label><label>Price in Gold (paid decks only)<input id="deckPrice" type="number" min="0" step="1" value="100"></label>${btn('Create deck','addDeck()','go')}<p class="mute">Every published game must have at least one complete free starter deck.</p>`;
+   activeDeckIndex=Math.max(0,Math.min(activeDeckIndex,G.decks.length-1));const d=G.decks[activeDeckIndex],sp=cardBy(d.leaderId);
+   const specialArea=`<section class="gt-dnd-area" ondragover="gtDeckDragOver(event)" ondragleave="gtDeckDragLeave(event)" ondrop="gtDeckDropOn(event,'special')"><h2>${E(G.a.specialSlotLabel||'Special card slot')}</h2><p class="gt-dnd-hint">Drag a special-type card here.</p><div class="gt-dnd-gallery">${sp?cardTile(sp,1,'special'):'<span class="mute">Drop a special card here</span>'}</div></section>`;
+   return `<h1>Deck builder</h1><div class="row" style="gap:6px;flex-wrap:wrap">${G.decks.map((x,i)=>btn(E(x.n||'Deck '+(i+1)),`selectDeck(${i})`,i===activeDeckIndex?'go':'' )).join('')}${btn('+ New deck','addDeck()')}</div><label>Deck name<input value="${E(d.n)}" onchange="setDeckName(${activeDeckIndex},this.value)"></label><fieldset><legend>Deck availability</legend><label>Deck type<select id="deckKind" onchange="setDeckSale(${activeDeckIndex})"><option value="starter" ${d.starter?'selected':''}>Free starter deck</option><option value="paid" ${!d.starter?'selected':''}>Paid deck</option></select></label><label>Price in Gold<input id="deckPrice" type="number" min="0" step="1" value="${d.starter?0:(+d.price||0)}" ${d.starter?'disabled':''} onchange="setDeckSale(${activeDeckIndex})"></label></fieldset><p class="mute">Drag cards from the database into any deck area. Drag cards between areas to move them. No quantity entry needed.</p>${specialArea}${zoneDefs.map(z=>area(d,z[0],z[1])).join('')}<h2>Card database</h2><label>Search cards<input id="deckSearch" value="${E(deckSearch||'')}" placeholder="Search cards by name, type, rarity, or ability" oninput="deckSearch=this.value;refreshDeckDatabase()"></label><div id="deckDatabase">${deckDatabaseHtml()}</div>${owner?btn('Toggle starter',`G.decks[${activeDeckIndex}].starter^=1;save();draw()`):''}${btn('Delete this deck',`deleteDeck(${activeDeckIndex})`)}${btn('Back to decks home',"go('home2')")}`;
+ };
+ refreshDeckDatabase=function(){const el=$('deckDatabase');if(el)el.innerHTML=deckDatabaseHtml()};
+})();
+</script>
+
+<script id="gt-creator-zone-limits-and-starting-zones">
+(function(){
+ const defs=[['starting','Starts in Play'],['main','Starts in Main Deck'],['second','Starts in Second Deck'],['hand','Starts in Hand'],['discard','Discard'],['expel','Expel'],['facedown','Facedown Pile'],['sideboard','Sideboard'],['tokens','Tokens']];
+ const total=o=>Object.values(o||{}).reduce((n,v)=>n+Math.max(0,Math.floor(Number(v)||0)),0);
+ const obj=(d,id)=>id==='main'?(d.c||{}):id==='starting'?(d.startingCards||{}):((d.zones=d.zones||{}),d.zones[id]||(d.zones[id]={}));
+ window.renderDeckZoneSettings=function(){
+   if(!G||!owner)return '<h1>Deck Zone Limits</h1><p>Only the TCG creator can change these settings.</p>';
+   G.a=G.a||{};G.a.deckZoneMax=G.a.deckZoneMax||{};
+   return `<h1>Deck Zone Limits</h1><p class="mute">Set the maximum number of cards allowed in each zone. These limits apply to every deck in this TCG. Use 0 for no maximum. Players choose the actual cards by dragging them into zones; no quantities are entered in deck building.</p><div class="gt-zone-limit-grid">${defs.map(([id,label])=>`<fieldset><legend>${label}</legend><label>Maximum cards<input type="number" min="0" max="999" step="1" value="${Number(G.a.deckZoneMax[id]??0)}" onchange="saveCreatorZoneMax('${id}',this.value)"></label><small>0 = no maximum</small></fieldset>`).join('')}</div>${btn('Back to creator home',"go('home2')")}`;
+ };
+ window.saveCreatorZoneMax=function(id,value){if(!owner||!G)return;G.a=G.a||{};G.a.deckZoneMax=G.a.deckZoneMax||{};const n=Math.max(0,Math.min(999,Math.floor(Number(value)||0)));G.a.deckZoneMax[id]=n;save();msg='Zone maximum saved for all decks in this TCG.';draw()};
+ const oldDrop=window.gtDeckDropOn;
+ window.gtDeckDropOn=function(ev,to){
+   ev.preventDefault();ev.currentTarget.classList.remove('gt-dnd-over');let p;try{p=JSON.parse(ev.dataTransfer.getData('text/plain'))}catch(_){return}if(!p||!p.id||p.from===to)return;
+   const d=G?.decks?.[activeDeckIndex];if(!d)return;
+   const limit=Math.max(0,Number(G.a?.deckZoneMax?.[to])||0);
+   if(limit){const current=total(obj(d,to));if(current>=limit){msg='That zone is full. The TCG creator set its maximum to '+limit+' cards.';return draw()}}
+   if(typeof oldDrop==='function')return oldDrop(ev,to);
+ };
+ const oldBuilder=renderDeckBuilder;
+ renderDeckBuilder=function(){let html=oldBuilder();
+   // Deck areas are visual drop targets only: remove all numeric totals and quantity labels.
+   html=html.replace(/<b>\s*\d+\s*\/\s*\d+\s*cards\s*<\/b>/gi,'');
+   html=html.replace(/<small>\s*[×x]\s*\d+\s*<\/small>/gi,'');
+   return html;
+ };
+})();
+</script>
+<style id="gt-zone-limit-settings-style">
+.gt-zone-limit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}.gt-zone-limit-grid fieldset{margin:0;padding:12px}.gt-zone-limit-grid label{display:flex;flex-direction:column;gap:5px}.gt-zone-limit-grid input{width:100%;box-sizing:border-box}.gt-zone-limit-grid small{color:var(--mute)}
+</style>
+
+<script id="gt-final-deck-copy-and-pile-rules-fix">
+(function(){
+ const defs=[['starting','Starts in Play'],['main','Starts in Main Deck'],['second','Starts in Second Deck'],['hand','Starts in Hand'],['discard','Discard'],['expel','Expel'],['facedown','Facedown Pile'],['sideboard','Sideboard'],['tokens','Tokens']];
+ const cardBy=id=>(G?.cards||[]).find(c=>String(c.id)===String(id));
+ const zoneObj=(d,z)=>z==='main'?(d.c||(d.c={})):z==='starting'?(d.startingCards||(d.startingCards={})):((d.zones=d.zones||{}),d.zones[z]||(d.zones[z]={}));
+ const total=o=>Object.values(o||{}).reduce((n,v)=>n+Math.max(0,Math.floor(Number(v)||0)),0);
+ const rules=id=>G?.a?.deckZoneRanges?.[id]||{min:0,max:999};
+ window.setDeckZoneCopies=function(zone,id,value){
+   const d=G?.decks?.[activeDeckIndex],c=cardBy(id);if(!d||!c)return;
+   const n=Math.max(0,Math.min(999,Math.floor(Number(value)||0))),o=zoneObj(d,zone),old=Number(o[id])||0;
+   const cardLimit=Math.max(0,Number(c.limit)||0);if(cardLimit&&n>cardLimit){msg='This card is limited to '+cardLimit+' copies per deck.';return draw()}
+   const r=rules(zone),cap=Math.max(0,Number(r.max??999));if(n>old&&total(o)-old+n>cap){msg='This pile allows at most '+cap+' cards.';return draw()}
+   if(n===0)delete o[id];else o[id]=n;save();draw();
+ };
+ window.gtDeckDropOn=function(ev,to){
+   ev.preventDefault();ev.currentTarget.classList.remove('gt-dnd-over');let p;try{p=JSON.parse(ev.dataTransfer.getData('text/plain'))}catch(_){return}if(!p?.id||p.from===to)return;
+   const d=G?.decks?.[activeDeckIndex],c=cardBy(p.id);if(!d||!c)return;
+   const special=c&&(isLeaderType(c.type)||isLeaderType(c.role)||isLeaderType(c.category));
+   if(to==='special'){if(!special){msg='Only a special-type card can go in this slot.';return draw()}d.leaderId=c.id;save();draw();return}
+   if(special){msg='Special cards belong in the special card slot.';return draw()}
+   const dest=zoneObj(d,to),src=p.from&&p.from!=='database'?zoneObj(d,p.from):null;
+   const oldDest=Number(dest[p.id])||0, moving=!!src, oldSrc=moving?(Number(src[p.id])||0):0;
+   if(moving&&oldSrc<=0)return;
+   const r=rules(to),cap=Math.max(0,Number(r.max??999));
+   if(total(dest)+(moving&&src===dest?0:1)>cap){msg='That pile is at its maximum of '+cap+' cards.';return draw()}
+   const cardLimit=Math.max(0,Number(c.limit)||0);
+   const deckTotal=defs.reduce((n,[z])=>n+total(zoneObj(d,z)),0);
+   if(cardLimit&&deckTotal>=cardLimit&&!(moving&&src===dest)){msg='This card is limited to '+cardLimit+' copies per deck.';return draw()}
+   if(moving){if(oldSrc<=1)delete src[p.id];else src[p.id]=oldSrc-1;}
+   dest[p.id]=oldDest+1;save();draw();
+ };
+ const priorBuilder=renderDeckBuilder;
+ renderDeckBuilder=function(){
+   let html=priorBuilder();
+   for(const [id] of defs){
+     const d=G?.decks?.[activeDeckIndex];if(!d)break;
+     const entries=Object.entries(zoneObj(d,id)).filter(([cid,n])=>Number(n)>0&&cardBy(cid));
+     const gallery=entries.map(([cid,n])=>{const c=cardBy(cid);const max=Math.max(1,Math.min(999,Number(c.limit)||999));return `<article class="gt-dnd-card"><img src="${E(c.img||'')}" alt="${E(c.name)}"><b>${E(c.name)}</b><label class="gt-copy-count">Copies <input type="number" min="0" max="${max}" step="1" value="${Number(n)||1}" onchange="setDeckZoneCopies('${id}',${JSON.stringify(cid)},this.value)"></label><button type="button" onclick="setDeckZoneCopies('${id}',${JSON.stringify(cid)},0)">Remove</button></article>`}).join('')||'<span class="mute">Drop cards here</span>';
+     const re=new RegExp(`(<section class="gt-dnd-area"[^>]*data-drop-zone="${id}"[\\s\\S]*?<div class="gt-dnd-gallery">)[\\s\\S]*?(<\\/div><\\/section>)`);
+     html=html.replace(re,`$1${gallery}$2`);
+   }
+   html=html.replace('No quantity entry needed.','Drag each card in once, then change its Copies value to make more copies.');
+   return html;
+ };
+ // Test TCG must always have explicit, valid minimum and maximum values for every pile.
+ if(typeof testGame==='function'){
+   const priorTest=testGame;
+   testGame=function(){priorTest();const g=S.games[S.games.length-1];if(g&&/Test TCG/i.test(g.name||'')){g.a=g.a||{};g.a.deckZoneRanges=g.a.deckZoneRanges||{};defs.forEach(([id])=>{const r=g.a.deckZoneRanges[id]||{};g.a.deckZoneRanges[id]={min:Number.isFinite(Number(r.min))?Math.max(0,Number(r.min)):0,max:Number.isFinite(Number(r.max))?Math.max(0,Number(r.max)):999};});save();}};
+ }
+ const priorFinish=finish;
+ finish=function(){
+   if(G&&!G.done){G.a=G.a||{};G.a.deckZoneRanges=G.a.deckZoneRanges||{};const missing=defs.filter(([id])=>{const r=G.a.deckZoneRanges[id];return !r||r.min===undefined||r.max===undefined||!Number.isFinite(Number(r.min))||!Number.isFinite(Number(r.max))||Number(r.min)<0||Number(r.max)<Number(r.min)});if(missing.length){msg='Set a valid minimum and maximum for every pile: '+missing.map(x=>x[1]).join(', ');return draw()}}
+   return priorFinish();
+ };
+})();
+</script>
+
+<script id="gt-final-copy-limit-and-zone-range-enforcement">
+(function(){
+ const zones=['starting','main','second','hand','discard','expel','facedown','sideboard','tokens'];
+ const byId=id=>(G?.cards||[]).find(c=>String(c.id)===String(id));
+ const pile=(d,z)=>z==='main'?(d.c||(d.c={})):z==='starting'?(d.startingCards||(d.startingCards={})):((d.zones=d.zones||{}),d.zones[z]||(d.zones[z]={}));
+ const sum=o=>Object.values(o||{}).reduce((n,v)=>n+Math.max(0,Math.floor(Number(v)||0)),0);
+ const copiesOf=(d,id)=>zones.reduce((n,z)=>n+(Number(pile(d,z)[id])||0),0);
+ const zoneTotal=(d,z)=>sum(pile(d,z));
+ const getRange=z=>G?.a?.deckZoneRanges?.[z]||{min:0,max:999};
+ window.setDeckZoneCopies=function(z,id,value){
+   const d=G?.decks?.[activeDeckIndex],c=byId(id);if(!d||!c)return;
+   const next=Math.max(0,Math.min(999,Math.floor(Number(value)||0))),o=pile(d,z),old=Number(o[id])||0;
+   const cardLimit=Math.max(1,Math.floor(Number(c.limit)||1));
+   const totalOther=copiesOf(d,id)-old;
+   if(cardLimit&&totalOther+next>cardLimit){msg='Copy limit for '+c.name+' is '+cardLimit+' total copies across this deck.';return draw()}
+   const r=getRange(z),max=Math.max(0,Number(r.max??999));
+   if(zoneTotal(d,z)-old+next>max){msg='This pile allows a maximum of '+max+' cards.';return draw()}
+   if(next===0)delete o[id];else o[id]=next;save();draw();
+ };
+ window.gtDeckDropOn=function(ev,to){
+   ev.preventDefault();ev.currentTarget.classList.remove('gt-dnd-over');let p;try{p=JSON.parse(ev.dataTransfer.getData('text/plain'))}catch(_){return}
+   if(!p?.id||p.from===to)return;const d=G?.decks?.[activeDeckIndex],c=byId(p.id);if(!d||!c)return;
+   const special=isLeaderType(c.type)||isLeaderType(c.role)||isLeaderType(c.category);
+   if(to==='special'){if(!special){msg='Only a special-type card can go in this slot.';return draw()}d.leaderId=c.id;save();draw();return}
+   if(special){msg='Special cards belong in the special card slot.';return draw()}
+   if(!zones.includes(to))return;
+   const dest=pile(d,to),src=p.from&&p.from!=='database'?pile(d,p.from):null,oldSrc=src?(Number(src[p.id])||0):0;
+   if(src&&oldSrc<1)return;
+   const r=getRange(to),max=Math.max(0,Number(r.max??999));
+   if(zoneTotal(d,to)+(src===dest?0:1)>max){msg='That pile has reached its maximum of '+max+' cards.';return draw()}
+   const cardLimit=Math.max(1,Math.floor(Number(c.limit)||1));
+   if(!src&&copiesOf(d,p.id)>=cardLimit){msg='Copy limit for '+c.name+' is '+cardLimit+' total copies across this deck.';return draw()}
+   if(src){if(oldSrc<=1)delete src[p.id];else src[p.id]=oldSrc-1;}
+   dest[p.id]=(Number(dest[p.id])||0)+1;save();draw();
+ };
+ const priorFinish=finish;
+ finish=function(){
+   if(G&&!G.done){G.a=G.a||{};G.a.deckZoneRanges=G.a.deckZoneRanges||{};const missing=zones.filter(z=>{const r=G.a.deckZoneRanges[z];return !r||r.min===undefined||r.max===undefined||!Number.isInteger(Number(r.min))||!Number.isInteger(Number(r.max))||Number(r.min)<0||Number(r.max)<Number(r.min)});if(missing.length){msg='Set a valid minimum and maximum for every pile: '+missing.join(', ');return draw()}}
+   return priorFinish();
+ };
+})();
+</script>
+<script id="gt-elemental-clash-rules-compatibility-fix">
+(function(){
+  const pileIds=['starting','main','second','hand','discard','expel','facedown','sideboard','tokens'];
+  const isSample=g=>!!g&&(/^(?:Test TCG)$/i.test(String(g.name||'').trim())||/Elemental Clash/i.test(String(g.name||''))||!!g.modOnly);
+  const obj=(d,z)=>z==='main'?(d.c||(d.c={})):z==='starting'?(d.startingCards||(d.startingCards={})):((d.zones=d.zones||{}),d.zones[z]||(d.zones[z]={}));
+  const total=o=>Object.values(o||{}).reduce((n,v)=>n+Math.max(0,Math.floor(Number(v)||0)),0);
+  function configure(g){
+    if(!isSample(g))return;
+    g.a=g.a||{};g.a.deckZoneRanges=g.a.deckZoneRanges||{};
+    pileIds.forEach(z=>{let r=g.a.deckZoneRanges[z]||{};let min=Number(r.min),max=Number(r.max);if(!Number.isInteger(min)||min<0)min=0;if(!Number.isInteger(max)||max<min)max=(z==='main'?60:30);if(z==='main'&&/Elemental Clash/i.test(g.name||'')){min=30;max=30;}g.a.deckZoneRanges[z]={min,max};});
+    (g.cards||[]).forEach(c=>{let n=Number(c.limit);if(!Number.isInteger(n)||n<1)c.limit=3;});
+    (g.decks||[]).forEach(d=>{d.zoneLimits=d.zoneLimits||{};pileIds.forEach(z=>{d.zoneLimits[z]=g.a.deckZoneRanges[z].max;});});
+  }
+  const oldCreate=window.createSampleTestTCG;
+  if(typeof oldCreate==='function')window.createSampleTestTCG=function(){oldCreate();configure(window.G);save();draw();};
+  const oldTest=window.testGame;
+  if(typeof oldTest==='function')window.testGame=function(){oldTest();configure(window.G);save();draw();};
+  const oldFinish=window.finish;
+  if(typeof oldFinish==='function')window.finish=function(){
+    if(G&&isSample(G)&&G.decks?.length){const d=G.decks[Math.max(0,Math.min(activeDeckIndex||0,G.decks.length-1))];for(const z of pileIds){const r=G.a?.deckZoneRanges?.[z];if(!r||!Number.isInteger(Number(r.min))||!Number.isInteger(Number(r.max))||Number(r.min)<0||Number(r.max)<Number(r.min)){msg='Invalid minimum/maximum for '+z+'.';return draw();}const count=total(obj(d,z));if(count<Number(r.min)||count>Number(r.max)){msg=z+' must contain between '+r.min+' and '+r.max+' cards. It currently has '+count+'.';return draw();}}
+      for(const c of G.cards||[]){const count=pileIds.reduce((n,z)=>n+(Number(obj(d,z)[c.id])||0),0);if(count>Math.max(1,Number(c.limit)||1)){msg=c.name+' is limited to '+c.limit+' copies across all piles.';return draw();}}
+    }
+    return oldFinish();
+  };
+  // Existing saved Elemental Clash / Test TCG entries are upgraded on load.
+  (window.S?.games||[]).forEach(configure);
+  if(window.G)configure(window.G);
+  if(typeof save==='function')save();
+})();
+</script>
+
+
+<script id="gt-live-pile-counts-display">
+(function(){
+  const defs=[
+    ['starting','Starts in Play'],['main','Starts in Main Deck'],['second','Starts in Second Deck'],
+    ['hand','Starts in Hand'],['discard','Discard'],['expel','Expel'],['facedown','Facedown Pile'],
+    ['sideboard','Sideboard'],['tokens','Tokens']
+  ];
+  const pile=(d,z)=>z==='main'?(d.c||{}):z==='starting'?(d.startingCards||{}):((d.zones||{})[z]||{});
+  const count=o=>Object.values(o||{}).reduce((n,v)=>n+Math.max(0,Math.floor(Number(v)||0)),0);
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const previous=window.renderDeckBuilder;
+  if(typeof previous!=='function')return;
+  window.renderDeckBuilder=function(){
+    let html=previous();
+    const d=G?.decks?.[typeof activeDeckIndex!=='undefined'?activeDeckIndex:0];
+    if(!d)return html;
+    for(const [id,label] of defs){
+      const r=G?.a?.deckZoneRanges?.[id]||{min:0,max:999};
+      const min=Math.max(0,Math.floor(Number(r.min)||0));
+      const max=Math.max(min,Math.floor(Number(r.max??999)||0));
+      const current=count(pile(d,id));
+      const status=`<span class="gt-pile-count">${current} / ${min}–${max} cards</span>`;
+      const re=new RegExp(`(<section class=\"gt-dnd-area\"(?=[^>]*data-drop-zone=\"${id}\")[^>]*>[\\s\\S]*?<h2>)[^<]*(<\\/h2>)`,'i');
+      html=html.replace(re,`$1${esc(label)}${status}$2`);
+    }
+    html=html.replace('Drag cards from the database into any deck area. Drag cards between areas to move them. No quantity entry needed.','Drag cards from the database into any pile. Drag each card in once, then use its Copies control to set the quantity. Each pile shows its live count and allowed minimum–maximum.');
+    return html;
+  };
+})();
+</script>
+<style id="gt-live-pile-counts-style">
+.gt-dnd-area>h2{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gt-pile-count{display:inline-flex;align-items:center;border:1px solid var(--border, #777);border-radius:999px;padding:4px 10px;font-size:.78em;font-weight:600;white-space:nowrap;color:var(--text,inherit);background:var(--panel,rgba(127,127,127,.10))}
+</style>
