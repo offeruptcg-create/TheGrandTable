@@ -8,7 +8,6 @@ The `Apply Supabase migrations` workflow applies files in `supabase/migrations` 
 
 - `SUPABASE_ACCESS_TOKEN`
 - `SUPABASE_DB_PASSWORD`
-- `SUPABASE_PROJECT_ID`
 
 The migration creates a public read-only verified-game catalog, restricts catalog writes and account-save inspection to accounts listed in `public.mods`, and provides the moderator membership check used by the page.
 
