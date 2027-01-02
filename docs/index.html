@@ -5294,7 +5294,7 @@ main select.gt-bad{border-color:var(--bad)!important}
   if(bar&&!main.querySelector('.gt-home-head')){
    bar.insertAdjacentHTML('beforebegin','<header class="gt-home-head"><h1>The Grand Table</h1><p>Make your own trading card game, then sit down and play it.</p></header>');
    const row=[...main.querySelectorAll(':scope>p')].find(p=>/Trading hub/.test(p.textContent)),tb=document.getElementById('tbtn');
-   if(row){row.classList.add('gt-lobby-row');row.querySelectorAll('button').forEach(b=>{b.classList.remove('go');if(/unverified games|^Verified games$/.test(b.textContent.trim()))b.remove()});if(tb){tb.classList.remove('go');tb.classList.add('sk');row.appendChild(tb)}}
+   if(row){row.classList.add('gt-lobby-row');row.querySelectorAll('button').forEach(b=>{b.classList.remove('go');if(/unverified games|^Verified games$/.test(b.textContent.trim()))b.remove()});if(tb){tb.classList.remove('go');tb.classList.add('sk');row.appendChild(tb)}if(me){const signout=document.createElement('button');signout.type='button';signout.className='sk gt-sign-out';signout.textContent='Sign out';signout.onclick=()=>logout();row.appendChild(signout)}}
   }
   if(G&&['home2','setup'].includes(view)&&isOwner(G)&&S.games.includes(G)&&!main.querySelector('.gt-danger'))main.insertAdjacentHTML('beforeend',`<section class="gt-danger"><h2>Delete this game</h2><p>Removes the game and everything in it.</p><button type="button" class="sk gt-delete" onclick="deleteCreatorGame(${S.games.indexOf(G)})">Delete ${E(G.name)}</button></section>`);
   if(G&&view==='matchmaking')setupOnline(main);else onlineNote='';
