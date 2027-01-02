@@ -4720,15 +4720,17 @@ main select.gt-bad{border-color:var(--bad)!important}
   if(w!==m.end.me){m.end={me:null,them:null,clash:true};persistBotMatch();return draw()}
   settle(m,w)};
  function settle(m,w){
-  const won=w==='player',paid=m.turn>=MIN_TURN,gain=paid?(won?XP_WIN:XP_PLAY):0,was=at(xp()).l;
+  const won=w==='player',paid=m.turn>=MIN_TURN,gain=paid?(won?XP_WIN:XP_PLAY):0,gold=won?100:20,was=at(xp()).l;
   m.finished=true;delete m.end;
+  S.gold=(+S.gold||0)+gold;
   if(paid){const got=earn(gain);S.pass.played=(S.pass.played||0)+1;if(won)S.pass.won=(S.pass.won||0)+1;m.reward={won,gain,got,was}}else m.reward={won,gain:0,got:[],was};
+  m.reward.gold=gold;
   m.log.unshift(m.online&&m.online.ended!=='agreed'?'The match ended.':(won?'You':oppName(m))+' won. Both players agreed.');persistBotMatch();draw();
  }
  let voteTimer=0;
  function askBot(){const m=botMatch;clearTimeout(voteTimer);if(m&&!m.online&&!m.finished&&m.end?.me&&!m.end.them)voteTimer=setTimeout(()=>{if(botMatch===m&&m.end?.me)gt3OpponentVote(m.end.me)},1100)}
  function endHtml(m){
-  if(m.finished){const w=m.reward||{won:false,gain:0,got:[]},s=at(xp());return `<div class="gt3-end" role="dialog" aria-label="Match result"><div><h2>${w.won?'You won':E(oppName(m))+' won'}</h2>${m.online?.ended==='left'?`<p>${w.won?E(oppName(m))+' left the match.':'You left the match.'}</p>`:m.online?.ended==='gone'?`<p>${w.won?E(oppName(m))+' never came back.':'You were away too long.'}</p>`:''}${w.gain?`<div class="xp">+${w.gain} XP</div>${bar(s)}<p style="margin:10px auto 0">Level ${s.l}${s.need?`, ${s.need-s.left} XP to level ${s.l+1}`:', pass complete'}</p>`:`<p>No XP this time. Matches count once they reach turn ${MIN_TURN}.</p>`}${w.got.length?`<ul>${w.got.map(x=>`<li>Unlocked: <b>${E(x)}</b></li>`).join('')}</ul>`:''}<div class="acts"><button type="button" class="gt3-b main" onclick="gt3Again()">Play again</button><button type="button" class="gt3-b" onclick="resetBotMatch();gtPass()">See the pass</button><button type="button" class="gt3-b" onclick="resetBotMatch()">Done</button></div></div></div>`}
+  if(m.finished){const w=m.reward||{won:false,gain:0,gold:0,got:[]},s=at(xp());return `<div class="gt3-end" role="dialog" aria-label="Match result"><div><h2>${w.won?'You won':E(oppName(m))+' won'}</h2>${m.online?.ended==='left'?`<p>${w.won?E(oppName(m))+' left the match.':'You left the match.'}</p>`:m.online?.ended==='gone'?`<p>${w.won?E(oppName(m))+' never came back.':'You were away too long.'}</p>`:''}<div class="xp">+${w.gold||0} Gold</div>${w.gain?`<div class="xp">+${w.gain} XP</div>${bar(s)}<p style="margin:10px auto 0">Level ${s.l}${s.need?`, ${s.need-s.left} XP to level ${s.l+1}`:', pass complete'}</p>`:`<p>No XP this time. Matches count once they reach turn ${MIN_TURN}.</p>`}${w.got.length?`<ul>${w.got.map(x=>`<li>Unlocked: <b>${E(x)}</b></li>`).join('')}</ul>`:''}<div class="acts"><button type="button" class="gt3-b main" onclick="gt3Again()">Play again</button><button type="button" class="gt3-b" onclick="resetBotMatch();gtPass()">See the pass</button><button type="button" class="gt3-b" onclick="resetBotMatch()">Done</button></div></div></div>`}
   if(!m.end)return '';
   const e=m.end,name=w=>w==='player'?meName():oppName(m);
   return `<div class="gt3-end" role="dialog" aria-label="End the match"><div><h2>Who won?</h2><p>${e.clash?'You picked different winners. Talk it over and choose again.':'You both have to pick the same winner before the match can end.'}</p><div class="votes">${['player','bot'].map(w=>`<button type="button" aria-pressed="${e.me===w}" onclick="gt3Vote('${w}')">${E(name(w))}</button>`).join('')}</div>
