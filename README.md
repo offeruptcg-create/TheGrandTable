@@ -9,6 +9,6 @@ The `Apply Supabase migrations` workflow applies files in `supabase/migrations` 
 - `SUPABASE_ACCESS_TOKEN`
 - `SUPABASE_DB_PASSWORD`
 
-The migration creates a public read-only verified-game catalog, restricts catalog writes and account-save inspection to accounts listed in `public.mods`, and provides the moderator membership check used by the page.
+The Supabase migrations create the shared verified-game catalog and pending-submission queue, along with the RPCs the page uses to submit, review, list, open, and remove games. Anyone can read approved game data; only the game owner can submit it, and only accounts listed in `public.mods` can review or remove another creator's game. Submissions and account-save inspection are not directly readable by other players.
 
-Moderators verify games from the inspection panel. Verified game definitions are then available to every signed-in player from the shared catalog. Custom sleeves remain personal and are applied only to verified games owned by the signed-in player.
+The GitHub Actions workflow applies migrations on pushes to `main`. If the workflow cannot connect because `SUPABASE_DB_PASSWORD` is incorrect, apply the SQL files in `supabase/migrations` in filename order using the Supabase SQL Editor, then refresh the page. Moderators verify games from the inspection panel; verified game definitions are stored in `public.verified_games` and can be listed and opened from other devices. Custom sleeves remain personal and are applied only to verified games owned by the signed-in player.
