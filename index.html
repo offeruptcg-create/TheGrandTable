@@ -5437,6 +5437,9 @@ main select.gt-bad{border-color:var(--bad)!important}
  }
  const picOk=u=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u||'');
  const liveOf=g=>g?.sid&&cat.list?.find(x=>x.id===g.sid);
+ const catalogRow=row=>{const game=row.game_data&&typeof row.game_data==='object'?row.game_data:{};return{id:row.game_id,data:game,name:game.name||game.title||'Untitled game',cover:game.banner||game.cover||game.back||null,owner:row.owner_id,owner_name:'a creator',plays:0,version:row.verified_at}};
+ async function catalogTable(){const{data,error}=await sb.from('verified_games').select('owner_id,game_id,game_data,verified_at');if(error)throw new Error(error.message);return(data||[]).map(catalogRow)}
+ async function catalogTableGame(id){const{data,error}=await sb.from('verified_games').select('owner_id,game_id,game_data,verified_at').eq('game_id',id).maybeSingle();if(error)throw new Error(error.message);return data&&catalogRow(data)}
 
  /* ----- games everyone can see ----- */
  /* Only what belongs to the player is saved. The game itself is loaded again when it is opened. */
@@ -5447,7 +5450,10 @@ main select.gt-bad{border-color:var(--bad)!important}
  async function loadShared(id){
   const live=cat.list?.find(x=>x.id===id),had=S.games.find(g=>g.shared&&g.sid===id);
   if(had&&ready(had)&&(!live||live.version===had.sv))return had;
-  const x=await rpc('get_game',{gid:id});if(!x)throw new Error('That game is not available any more.');
+  let x,rpcError;
+  try{x=await rpc('get_game',{gid:id})}catch(e){rpcError=e}
+  if(!x)try{x=await catalogTableGame(id)}catch(e){if(rpcError)throw new Error(`Could not load this verified game. ${rpcError.message}; ${e.message}`);throw e}
+  if(!x)throw new Error('That game is not available any more.');
   /* Text from other people is cleaned before the page uses it. */
   const data=clean(x.data||{}),g=S.games.find(q=>q.shared&&q.sid===id)||{},own=g.own||{},mine=g.decks||[];
   Object.keys(g).forEach(k=>delete g[k]);Object.assign(g,data);
@@ -5467,7 +5473,12 @@ main select.gt-bad{border-color:var(--bad)!important}
  async function refresh(quiet){
   if(!signedIn())return;
   try{
-   const [l,st]=await Promise.all([rpc('list_games'),rpc('my_game_status')]);cat={list:l||[],err:'',at:Date.now()};mineNow=Object.fromEntries((st||[]).map(x=>[x.id,x]));let ch=false;
+   let l,rpcError;
+   try{l=await rpc('list_games')}catch(e){rpcError=e}
+   if(!Array.isArray(l)||!l.length)try{const rows=await catalogTable();if(rows.length)l=rows;else if(!Array.isArray(l))l=[]}catch(e){if(rpcError)throw new Error(`Could not load verified games. ${rpcError.message}; ${e.message}`);if(!Array.isArray(l))throw e}
+   cat={list:l||[],err:'',at:Date.now()};
+   let st=[];try{st=await rpc('my_game_status')}catch(e){cat.statusErr=e.message}
+   mineNow=Object.fromEntries((st||[]).map(x=>[x.id,x]));let ch=false;
    S.games.forEach(g=>{if(!g.sid||g.shared)return;const m=mineNow[g.sid],to=!m?(g.status==='Draft'?'Draft':g.sent?'Draft':g.status):m.live?'Published':m.status==='pending'?'Pending review':m.status==='rejected'?'Rejected':'Draft';if(g.status!==to){g.status=to;ch=true}const c=cat.list.find(x=>x.id===g.sid);if(c&&g.plays!==c.plays){g.plays=c.plays;ch=true}});
    if(ch)save();
   }catch(e){cat.err=e.message;cat.at=Date.now()}
@@ -5481,9 +5492,9 @@ main select.gt-bad{border-color:var(--bad)!important}
   const live=(cat.list||[]).filter(x=>fit(x.name)).map(x=>{const i=S.games.findIndex(g=>g.sid===x.id&&!g.shared&&isOwner(g)),by=i>=0?'you':clean(x.owner_name);
    return `<div class="gt-game"><button type="button" class="gt-open" onclick="gtOpenShared('${E(x.id)}')" style="${E(artOf({name:x.name,cover:picOk(x.cover)?x.cover:''}))}"><span class="t"><b>${E(x.name)}</b><small>${opening===x.id?'Opening\u2026':`by ${E(by)}, ${plays(x.plays)}`}</small></span></button>${i>=0?del(S.games[i],i):''}</div>`}).join('');
   const mine=all.filter(x=>isOwner(x.g)&&!liveOf(x.g)),slots='<div class="gt-slot" aria-hidden="true"></div>'.repeat(4);
-  const none=!signedIn()?'Sign in to see games from other players.':cat.err&&!cat.list?`The games could not load. ${E(cat.err)}`:!cat.list?'Loading games\u2026':find?'No verified games match that search.':'No verified games yet. Yours could be the first on the table.';
+  const none=!signedIn()?'Sign in to see games from other players.':cat.err&&!cat.list?`The games could not load. ${E(cat.err)}`:!cat.list?'Loading games\u2026':find?'No verified games match that search.':'No verified games yet. Yours could be the first on the table.',statusNote=cat.statusErr?`<p role="status">Your game review status could not load: ${E(cat.statusErr)}</p>`:'';
   return `<h2>Verified games</h2>${live||`<p>${none}${cat.err&&!cat.list&&signedIn()?' <button type="button" class="sk" onclick="gtRefresh()">Try again</button>':''}</p>${find?'':slots}`}
-   <h2>Your games</h2>${find?'':'<div class="gt-game new"><button type="button" class="gt-open" onclick="gtNewGame()"><i aria-hidden="true">+</i>Make a game</button></div>'}${mine.map(({g,i})=>`<div class="gt-game"><button type="button" class="gt-open" onclick="open_(${i})" style="${E(artOf(g))}"><span class="t"><b>${E(g.name)}</b><small>${!g.done?'Not finished yet':g.status==='Published'?'Only on your account':E(g.status||'Draft')}</small></span></button>${del(g,i)}</div>`).join('')}`;
+   <h2>Your games</h2>${statusNote}${find?'':'<div class="gt-game new"><button type="button" class="gt-open" onclick="gtNewGame()"><i aria-hidden="true">+</i>Make a game</button></div>'}${mine.map(({g,i})=>`<div class="gt-game"><button type="button" class="gt-open" onclick="open_(${i})" style="${E(artOf(g))}"><span class="t"><b>${E(g.name)}</b><small>${!g.done?'Not finished yet':g.status==='Published'?'Only on your account':E(g.status||'Draft')}</small></span></button>${del(g,i)}</div>`).join('')}`;
  };
 
  /* ----- sending a game in ----- */
